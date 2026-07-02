@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Vyrex BIO™ · Clinical Decision Support · V11</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#fdfcf9;
+    --bg-tint:#f1efe8;
+    --header:#042c53;
+    --header-deep:#021829;
+    --panel:#ffffff;
+    --border:#e6e3da;
+    --border2:#d8d5ca;
+    --ink:#1a1a1a;
+    --navy:#042c53;
+    --muted:#6b6a65;
+    --faint:#9a9992;
+    --teal:#185fa5;
+    --blue:#378add;
+    --blue-bright:#5aadff;
+    --teal-deep:#021829;
+    --rust:#b4531f;
+    --rust-soft:#fbeadd;
+    --green:#2f7d5b;
+    --green-soft:#d4f0e8;
+    --blue-soft:#e6f1fb;
+    --cream-soft:#fef3d0;
+    --amber-bg:#f1efe8;
+    --shadow:0 1px 3px rgba(4,44,83,.06), 0 6px 18px rgba(4,44,83,.05);
+    --mono:"SF Mono",ui-monospace,"Cascadia Code",Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --display:"Syne",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--sans);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--teal);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+
+  /* Top nav */
+  .topbar{position:sticky;top:0;z-index:50;background:var(--header);border-bottom:3px solid var(--blue)}
+  .topbar .inner{max-width:1200px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .brand{font-family:var(--display);font-weight:800;letter-spacing:.4px;font-size:17px;color:#fff}
+  .pill{font-size:12px;font-weight:600;color:#cfe0df;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);padding:5px 12px;border-radius:999px;white-space:nowrap}
+  .pill.v{color:#fff;background:var(--blue);border-color:var(--blue)}
+  .spacer{flex:1}
+  .meta{font-size:11px;color:#a9c1bf;text-align:right;line-height:1.5}
+
+  /* Section chrome */
+  section{padding:34px 0;border-bottom:1px solid var(--border)}
+  .eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--blue);font-weight:700;margin-bottom:10px}
+  h1{font-family:var(--display);font-size:34px;margin:0 0 10px;line-height:1.15;color:var(--navy);font-weight:800;letter-spacing:-.5px}
+  h2{font-family:var(--display);font-size:23px;margin:0 0 4px;letter-spacing:-.2px;color:var(--navy);font-weight:700}
+  h3{font-size:14px;margin:0 0 8px;color:var(--ink);font-weight:700}
+  .lead{color:var(--muted);max-width:840px}
+  .disclaimer-bar{background:var(--amber-bg);border-bottom:1px solid var(--border)}
+  .disclaimer-bar .inner{max-width:1200px;margin:0 auto;padding:11px 24px;font-size:12.5px;color:var(--rust);text-align:center}
+  .disclaimer-bar b{color:var(--rust)}
+
+  /* version tabs */
+  .vtabs{display:flex;gap:10px;margin:18px 0 4px}
+  .vtab{font-size:13px;font-weight:700;padding:9px 18px;border-radius:12px;border:1px solid var(--blue);background:var(--panel);color:var(--navy);display:flex;flex-direction:column;line-height:1.3;box-shadow:var(--shadow)}
+  .vtab small{font-size:10.5px;color:var(--muted);font-weight:500}
+
+  /* cards / grid */
+  .grid{display:grid;gap:16px}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px;box-shadow:var(--shadow)}
+  .card h3{display:flex;align-items:center;gap:8px}
+  .stat .num{font-family:var(--display);font-size:34px;font-weight:800;letter-spacing:-1px;color:var(--navy)}
+  .stat .lbl{font-size:12.5px;color:var(--muted);margin-top:8px}
+  .src{font-size:10.5px;color:var(--faint);margin-top:10px}
+  .tag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:3px 9px;border-radius:7px}
+  .tag.new{background:var(--green-soft);color:var(--green);border:1px solid #c4ddb8}
+  .tag.high{background:var(--rust-soft);color:var(--rust);border:1px solid #ecc7ba}
+  .tag.med{background:var(--cream-soft);color:#8a6d1f;border:1px solid #e6d5a8}
+  .tag.low{background:var(--blue-soft);color:var(--teal);border:1px solid #c6ddf5}
+
+  /* flow diagram */
+  .flow{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap}
+  .flow .node{flex:1;min-width:150px;background:var(--blue-soft);border:1px solid #c6ddf5;border-radius:12px;padding:12px 14px;text-align:center}
+  .flow .node .n{font-size:10px;color:var(--faint);font-family:var(--mono)}
+  .flow .node .t{font-size:13px;font-weight:700;margin-top:4px;color:var(--ink)}
+  .flow .node .d{font-size:11px;color:var(--muted);margin-top:4px}
+  .flow .arrow{align-self:center;color:var(--blue);font-size:20px;font-weight:700}
+
+  /* tables */
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--border)}
+  th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);font-weight:700}
+  .mono{font-family:var(--mono)}
+
+  /* patient panel */
+  .plist{display:flex;flex-direction:column;gap:8px;max-height:520px;overflow:auto}
+  .prow{display:flex;align-items:center;gap:10px;padding:11px 13px;border:1px solid var(--border);border-radius:11px;background:var(--panel)}
+  .prow.active{border-left:4px solid var(--blue);background:var(--bg-tint)}
+  .prow .id{font-weight:700;font-size:13px;color:var(--ink)}
+  .prow .who{font-size:11.5px;color:var(--muted);margin-top:2px}
+  .prow .stage{font-size:10.5px;color:var(--faint);margin-top:2px}
+  .risk-tag{margin-left:auto;font-weight:700;font-size:11.5px;padding:3px 10px;border-radius:8px}
+  .risk-tag.hi{background:var(--rust-soft);color:var(--rust)}
+  .risk-tag.mid{background:var(--cream-soft);color:#8a6d1f}
+  .risk-tag.lo{background:var(--green-soft);color:var(--green)}
+
+  .kv{display:grid;grid-template-columns:1fr auto;gap:8px 14px;font-size:13px}
+  .kv .k{color:var(--muted)}
+  .kv .v{font-family:var(--mono);text-align:right;color:var(--ink);font-weight:600}
+  .labcard{background:var(--bg-tint);border:1px solid var(--border);border-radius:10px;padding:11px 13px}
+  .labcard .lk{font-size:11px;color:var(--muted)}
+  .labcard .lv{font-size:18px;font-weight:800;color:var(--ink);margin-top:3px}
+
+  .shap li{margin-bottom:8px;font-size:13px;color:var(--muted)}
+  .shap .up{color:var(--rust);font-weight:700}
+  .shap .code{font-family:var(--mono);color:var(--ink);font-weight:600}
+
+  .action{display:flex;align-items:flex-start;gap:12px;padding:13px;border:1px solid var(--border);border-radius:12px;margin-bottom:10px;background:var(--panel)}
+  .action .pr{flex-shrink:0}
+  .action .body{flex:1}
+  .action .body .a{font-weight:700;font-size:13px;color:var(--ink)}
+  .action .body .r{font-size:12px;color:var(--muted);margin-top:3px}
+  .btns{display:flex;gap:6px;margin-top:9px}
+  .btns button{font-size:11px;font-weight:600;padding:5px 13px;border-radius:8px;border:1px solid var(--border2);cursor:pointer;background:var(--bg-tint);color:var(--ink)}
+  .btns button.acc{background:var(--green-soft);border-color:#c4ddb8;color:var(--green)}
+  .btns button.mod{background:var(--cream-soft);border-color:#e6d5a8;color:#8a6d1f}
+  .btns button.rej{background:var(--rust-soft);border-color:#ecc7ba;color:var(--rust)}
+
+  /* GCP architecture */
+  .gcp-lane{border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px;background:var(--panel);box-shadow:var(--shadow)}
+  .gcp-lane .lane-t{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--blue);font-weight:700;margin-bottom:12px}
+  .svc{display:flex;flex-wrap:wrap;gap:10px}
+  .svc .box{flex:1;min-width:170px;background:var(--bg-tint);border:1px solid var(--border);border-radius:10px;padding:11px 13px}
+  .svc .box .name{font-size:12.5px;font-weight:700;color:var(--ink)}
+  .svc .box .gc{font-size:10px;color:var(--blue);font-family:var(--mono);margin-top:2px}
+  .svc .box .desc{font-size:11.5px;color:var(--muted);margin-top:6px}
+
+  .feat{display:flex;gap:12px;align-items:flex-start}
+  .feat .ic{width:36px;height:36px;flex-shrink:0;border-radius:10px;background:var(--blue-soft);border:1px solid #c6ddf5;display:flex;align-items:center;justify-content:center;font-size:17px}
+  .feat .ft{font-size:13px;font-weight:700;color:var(--ink)}
+  .feat .fd{font-size:12px;color:var(--muted);margin-top:3px}
+
+  .callout{background:var(--blue-soft);border:1px solid #c6ddf5;border-radius:12px;padding:14px 16px;font-size:13px;color:var(--muted)}
+  .callout b{color:var(--ink)}
+
+  pre{background:var(--header);border:1px solid var(--teal-deep);border-radius:12px;padding:15px;overflow:auto;font-family:var(--mono);font-size:12px;color:#dbe8e6;line-height:1.6;margin:0}
+  .pill-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .pill-row .pill{color:var(--teal);background:var(--blue-soft);border:1px solid #c6ddf5}
+
+  footer{padding:26px 0 60px;color:var(--muted);font-size:12.5px}
+  footer .ft-src{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+  footer .ft-src .pill{color:var(--teal);background:var(--blue-soft);border:1px solid #c6ddf5}
+
+  /* ===== product tab bar ===== */
+  .navtabs{max-width:1200px;margin:0 auto;padding:0 24px;display:flex;gap:6px}
+  .navtab{font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.2px;color:#a9c1de;background:transparent;border:none;border-bottom:3px solid transparent;padding:11px 16px;cursor:pointer;transition:.15s}
+  .navtab:hover{color:#fff}
+  .navtab.active{color:#fff;border-bottom-color:var(--blue-bright)}
+  .navtab .badge{font-size:9px;font-weight:700;background:var(--blue);color:#fff;padding:1px 6px;border-radius:999px;margin-left:6px;vertical-align:middle;letter-spacing:.02em}
+  .tabpanel{display:none}
+  .tabpanel.active{display:block}
+
+  /* ===== live session ===== */
+  .session-head{background:linear-gradient(120deg,var(--navy),#0a3a68);border-radius:16px;padding:20px 22px;color:#fff;box-shadow:var(--shadow);display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+  .session-head .pt{font-family:var(--display);font-size:20px;font-weight:800}
+  .session-head .sub{font-size:12.5px;color:#bcd4f0;margin-top:3px}
+  .live-dot{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);padding:5px 12px;border-radius:999px}
+  .live-dot i{width:8px;height:8px;border-radius:50%;background:#ff5b5b;box-shadow:0 0 0 0 rgba(255,91,91,.7);animation:pulse 1.6s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,91,91,.6)}70%{box-shadow:0 0 0 9px rgba(255,91,91,0)}100%{box-shadow:0 0 0 0 rgba(255,91,91,0)}}
+
+  .council{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .model-chip{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px;text-align:center;box-shadow:var(--shadow)}
+  .model-chip .mn{font-size:12px;font-weight:700;color:var(--navy)}
+  .model-chip .mrole{font-size:10px;color:var(--muted);margin-top:2px}
+  .model-chip .mstat{font-size:10.5px;font-weight:700;margin-top:8px;padding:3px 8px;border-radius:999px;display:inline-block}
+  .model-chip .mstat.ok{background:var(--green-soft);color:var(--green)}
+  .model-chip .mstat.run{background:var(--cream-soft);color:#8a6d1f}
+  .model-chip .conf{font-family:var(--mono);font-size:14px;font-weight:800;color:var(--navy);margin-top:8px}
+
+  .pipe{display:flex;flex-direction:column;gap:12px}
+  .pstep{display:flex;gap:14px;align-items:flex-start;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:15px 17px;box-shadow:var(--shadow);position:relative}
+  .pstep .ring{width:30px;height:30px;flex-shrink:0;border-radius:50%;background:var(--navy);color:#fff;font-family:var(--display);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
+  .pstep .ph{font-size:13px;font-weight:700;color:var(--navy)}
+  .pstep .pb{font-size:12.5px;color:var(--muted);margin-top:3px}
+  .agree{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--green);background:var(--green-soft);border:1px solid #b6e2d2;padding:2px 9px;border-radius:999px;margin-top:8px}
+
+  .rx{background:#fff;border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+  .rx .rx-top{background:var(--navy);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:12px}
+  .rx .rx-top .rxsym{font-family:var(--display);font-size:26px;font-weight:800;line-height:1}
+  .rx .rx-top .rxttl{font-family:var(--display);font-size:16px;font-weight:700}
+  .rx .rx-top .rxsub{font-size:11px;color:#bcd4f0}
+  .rx .rx-body{padding:18px 20px}
+  .rx-line{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px dashed var(--border);font-size:13px}
+  .rx-line:last-child{border-bottom:none}
+  .rx-line .rl{color:var(--muted)}
+  .rx-line .rv{font-weight:600;color:var(--ink);text-align:right}
+  .rx-item{padding:11px 0;border-bottom:1px solid var(--border)}
+  .rx-item:last-child{border-bottom:none}
+  .rx-item .ri-name{font-weight:700;font-size:13.5px;color:var(--navy)}
+  .rx-item .ri-dose{font-family:var(--mono);font-size:12px;color:var(--ink);margin-top:2px}
+  .rx-item .ri-note{font-size:11.5px;color:var(--muted);margin-top:3px}
+  .rx-item .ri-code{font-family:var(--mono);font-size:10px;color:var(--blue);margin-top:3px}
+  .rx-sign{display:flex;justify-content:space-between;align-items:flex-end;margin-top:14px;padding-top:14px;border-top:2px solid var(--navy)}
+  .rx-sign .sig{font-family:"Segoe Script","Bradley Hand",cursive;font-size:22px;color:var(--navy)}
+  .ri-head{display:flex;align-items:center;gap:10px}
+  .ri-head .ri-name{flex:1}
+  .ri-state{font-size:10px;font-weight:800;letter-spacing:.04em;padding:2px 9px;border-radius:999px;white-space:nowrap;text-transform:uppercase}
+  .ri-state.accepted{background:var(--green-soft);color:var(--green);border:1px solid #b6e2d2}
+  .ri-state.modified{background:var(--cream-soft);color:#8a6d1f;border:1px solid #e6d5a8}
+  .ri-state.rejected{background:var(--rust-soft);color:var(--rust);border:1px solid #ecc7ba}
+  .rx-item.is-rejected{opacity:.55}
+  .rx-item.is-rejected .ri-name{text-decoration:line-through}
+  .ri-btns{display:flex;gap:6px;margin-top:9px}
+  .ri-btns button{font-size:11px;font-weight:600;padding:4px 12px;border-radius:8px;border:1px solid var(--border2);cursor:pointer;background:var(--bg-tint);color:var(--ink);transition:.12s}
+  .ri-btns button:hover{filter:brightness(.97)}
+  .ri-btns button.sel.acc{background:var(--green-soft);border-color:#b6e2d2;color:var(--green)}
+  .ri-btns button.sel.mod{background:var(--cream-soft);border-color:#e6d5a8;color:#8a6d1f}
+  .ri-btns button.sel.rej{background:var(--rust-soft);border-color:#ecc7ba;color:var(--rust)}
+  .rx-summary{margin-top:14px;font-family:var(--mono);font-size:12px;font-weight:700;color:var(--navy);background:var(--blue-soft);border:1px solid #c6ddf5;border-radius:8px;padding:8px 12px;text-align:center}
+  /* pipeline sequential highlight */
+  .pstep{opacity:1;transition:opacity .4s, box-shadow .4s, border-color .4s}
+  .pipe.animating .pstep{opacity:.32}
+  .pstep.lit{opacity:1;border-color:var(--blue);box-shadow:0 0 0 2px rgba(55,138,221,.18),var(--shadow)}
+  .pstep.done{opacity:1}
+  .live-cursor{display:inline-block;width:8px;background:#dbe8e6;margin-left:1px;animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  .rx-item.override-flash{animation:ovflash 1.1s ease}
+  @keyframes ovflash{0%{background:transparent}25%{background:rgba(180,83,31,.16)}100%{background:transparent}}
+  .override-note{margin-top:10px;font-size:11.5px;font-weight:700;color:var(--rust);background:var(--rust-soft);border:1px solid #ecc7ba;border-radius:8px;padding:7px 11px;display:none}
+  .override-note.show{display:block}
+  /* persona picker */
+  .persona-pick{margin-top:14px;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow)}
+  .persona-pick .pp-label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);font-weight:700;margin-bottom:10px}
+  .pp-btns{display:flex;flex-wrap:wrap;gap:10px}
+  .pp-btns .pp{flex:1;min-width:150px;text-align:left;background:var(--bg-tint);border:1px solid var(--border2);border-radius:11px;padding:10px 13px;cursor:pointer;transition:.14s;display:flex;flex-direction:column;gap:3px}
+  .pp-btns .pp b{font-family:var(--display);font-size:14px;color:var(--navy)}
+  .pp-btns .pp small{font-size:11px;color:var(--muted)}
+  .pp-btns .pp:hover{border-color:var(--blue)}
+  .pp-btns .pp.active{background:var(--blue-soft);border-color:var(--blue);box-shadow:0 0 0 2px rgba(55,138,221,.15)}
+  @media(max-width:900px){ .pp-btns .pp{min-width:calc(50% - 5px)} }
+  /* labs panel */
+  .labs-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+  @media(max-width:900px){ .labs-grid{grid-template-columns:repeat(2,1fr)} }
+  /* council disagreement */
+  .model-chip .mstat.warn{background:var(--rust-soft);color:var(--rust);border:1px solid #ecc7ba}
+  .callout.disagree{background:var(--rust-soft);border-color:#ecc7ba;color:var(--rust)}
+  .callout.disagree b{color:var(--rust)}
+  .escalate-banner{display:none;background:var(--rust-soft);border:1px solid #e6a98f;border-left:4px solid var(--rust);border-radius:10px;padding:13px 15px;font-size:13px;font-weight:700;color:var(--rust);line-height:1.5;margin-bottom:6px}
+  .escalate-banner.show{display:block}
+
+  .std-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .std{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:13px;box-shadow:var(--shadow)}
+  .std .sc{font-family:var(--display);font-size:13px;font-weight:800;color:var(--navy)}
+  .std .sd{font-size:11.5px;color:var(--muted);margin-top:5px;line-height:1.5}
+  .std .sk{display:inline-block;font-size:9.5px;font-weight:700;color:var(--blue);background:var(--blue-soft);border:1px solid #c6ddf5;padding:2px 7px;border-radius:6px;margin-top:8px}
+  .check{color:var(--green);font-weight:800;margin-right:5px}
+
+  @media(max-width:900px){
+    .g4{grid-template-columns:repeat(2,1fr)}
+    .g3{grid-template-columns:1fr}
+    .g2{grid-template-columns:1fr}
+    .split{grid-template-columns:1fr!important}
+    #panelGrid{grid-template-columns:1fr!important}
+    .council{grid-template-columns:repeat(2,1fr)}
+    .std-grid{grid-template-columns:repeat(2,1fr)}
+    .session-grid{grid-template-columns:1fr!important}
+    .navtabs{overflow-x:auto}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ TOP BAR ============ -->
+<div class="topbar">
+  <div class="inner">
+    <div class="brand">Vyrex BIO™ · Clinical Decision Support</div>
+    <span class="pill">Liver POC</span>
+    <span class="pill">CRM-7B + DTRE</span>
+    <span class="pill v">V11</span>
+    <div class="spacer"></div>
+    <div class="meta">Predictive-to-Prescriptive Clinical AI<br/>Model AUC 0.756 · data refreshed 2026-06-16 14:02 UTC</div>
+  </div>
+  <!-- product tabs -->
+  <div class="navtabs">
+    <button class="navtab active" data-tab="overview" onclick="showTab('overview',this)">Overview</button>
+    <button class="navtab" data-tab="session" onclick="showTab('session',this)">Live Session <span class="badge">NEW</span></button>
+  </div>
+</div>
+
+<!-- disclaimer bar -->
+<div class="disclaimer-bar">
+  <div class="inner">Proof-of-concept demo. Trained on the open UCI ILPD cohort; staging and recommendations are literature-anchored illustrations, <b>not validated clinical outputs</b>. Not for clinical use.</div>
+</div>
+
+<!-- ================= OVERVIEW TAB ================= -->
+<div class="tabpanel active" id="tab-overview">
+<div class="wrap">
+
+  <!-- ============ HERO ============ -->
+  <section id="top">
+    <div class="eyebrow">GGU DBA 9000 · Doctoral Defense · July 2, 2026</div>
+    <h1>Predictive-to-Prescriptive Clinical AI for Chronic Liver Disease</h1>
+    <p class="lead">A proof-of-concept that ingests FHIR lab data, stages disease severity with the CRM-7B model, generates ranked next-best-actions via the DTRE engine, and explains every score with SHAP — all under human-in-the-loop review.</p>
+    <div class="vtabs">
+      <div class="vtab">V11 <small>Current · July 2 defense</small></div>
+    </div>
+  </section>
+
+  <!-- ============ WHAT'S NEW IN V11 ============ -->
+  <section id="whatsnew">
+    <div class="eyebrow">What's new in V11</div>
+    <h2>Updated per Dr. Martin's feedback</h2>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card">
+        <h3><span class="tag new">NEW</span> Interview design — n = 15</h3>
+        <p style="color:var(--muted);font-size:13px;margin:0">Saturation-justified (6–15; Guest et al. 2006) and <b style="color:var(--ink)">stratified by role</b> (3–5 per group: CMIOs / clinicians / informaticists). The earlier "15 of 30" framing is retired.</p>
+      </div>
+      <div class="card">
+        <h3><span class="tag new">NEW</span> Funding justified by NPV</h3>
+        <p style="color:var(--muted);font-size:13px;margin:0">Discounted FCF + terminal value: <b style="color:var(--ink)">~$845M @15% · ~$509M @20% · ~$338M @25%</b> — each far exceeds the $11M near-term raise. NPV-positive even at a punitive 25% venture rate.</p>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:14px">Both updates address <b>Dr. Therese Martin's June 17 review</b>. The clinical panel below is unchanged — the engine, model, and explainability are identical to the submitted V10 proposal.</div>
+  </section>
+
+  <!-- ============ PRODUCT ARCHITECTURE ============ -->
+  <section id="architecture">
+    <div class="eyebrow">Product Architecture</div>
+    <h2>How CRM-7B works with the DTRE engine</h2>
+    <p class="lead">The platform is a two-stage cascade: a <b style="color:var(--ink)">predictive</b> staging model (CRM-7B) feeds a <b style="color:var(--ink)">prescriptive</b> decision engine (DTRE). SHAP sits across both to make every output auditable before it reaches a clinician.</p>
+
+    <div class="grid g2 split" style="margin-top:18px;grid-template-columns:1fr 1fr">
+      <div class="card">
+        <h3>① CRM-7B — Predictive Staging Model</h3>
+        <ul style="color:var(--muted);font-size:13px;margin:6px 0 0;padding-left:18px;line-height:1.75">
+          <li><b style="color:var(--ink)">Type:</b> HistGradientBoosting classifier (staging proxy)</li>
+          <li><b style="color:var(--ink)">Input:</b> 7 FHIR-ingested lab observations per patient</li>
+          <li><b style="color:var(--ink)">Output:</b> fibrosis stage (F0–F4) + calibrated deterioration-risk probability + severity index</li>
+          <li><b style="color:var(--ink)">Performance:</b> ROC-AUC 0.756 · PR-AUC 0.898 · Brier 0.183 (n=146)</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>② DTRE — Decision-Theoretic Recommendation Engine</h3>
+        <ul style="color:var(--muted);font-size:13px;margin:6px 0 0;padding-left:18px;line-height:1.75">
+          <li><b style="color:var(--ink)">Input:</b> CRM-7B risk + stage + the same lab vector</li>
+          <li><b style="color:var(--ink)">Logic:</b> maps risk tier + abnormal-lab patterns to a literature-anchored action library, then ranks by clinical priority</li>
+          <li><b style="color:var(--ink)">Output:</b> ranked next-best-actions (HIGH / MEDIUM) each with a rationale</li>
+          <li><b style="color:var(--ink)">Guardrail:</b> every action requires human Accept / Modify / Reject</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 style="margin-top:22px">End-to-end signal flow</h3>
+    <div class="flow" style="margin-top:8px">
+      <div class="node"><div class="n">STEP 1</div><div class="t">FHIR Ingest</div><div class="d">7 lab observations</div></div>
+      <div class="arrow">→</div>
+      <div class="node"><div class="n">STEP 2</div><div class="t">CRM-7B Staging</div><div class="d">stage + risk %</div></div>
+      <div class="arrow">→</div>
+      <div class="node"><div class="n">STEP 3</div><div class="t">DTRE Ranking</div><div class="d">next-best-actions</div></div>
+      <div class="arrow">→</div>
+      <div class="node"><div class="n">STEP 4</div><div class="t">SHAP Top-3</div><div class="d">why this score</div></div>
+      <div class="arrow">→</div>
+      <div class="node"><div class="n">STEP 5</div><div class="t">Human Review</div><div class="d">accept / modify / reject</div></div>
+    </div>
+
+    <h3 style="margin-top:24px">Worked example — sample data → prescription (VBX-1002)</h3>
+    <div class="grid g2 split" style="grid-template-columns:1fr 1fr;margin-top:8px">
+      <div class="card">
+        <div style="font-size:11px;color:var(--faint);font-family:var(--mono);margin-bottom:10px">INPUT · FHIR Observation bundle</div>
+<pre>{
+  "patient": "VBX-1002",
+  "age": 40, "sex": "male",
+  "labs": {
+    "total_bilirubin":  30.8,
+    "direct_bilirubin": 18.3,
+    "alt_sgpt":         110,
+    "ast_sgot":         186,
+    "alk_phosphatase":  285,
+    "albumin":          2.7,
+    "ag_ratio":         0.5
+  }
+}</pre>
+        <div class="pill-row">
+          <span class="pill">resourceType: Observation</span>
+          <span class="pill">system: FHIR R4</span>
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-size:11px;color:var(--faint);font-family:var(--mono);margin-bottom:10px">OUTPUT · CRM-7B → DTRE</div>
+<pre>CRM-7B ▸
+  stage:        F4 (cirrhosis-range)
+  severity_idx: 0.99
+  risk:         100%  (deterioration)
+
+SHAP top-3 ▸
+  ALT (SGPT)=110         ↑ risk
+  direct bilirubin=18.3  ↑ risk
+  alk phosphatase=285    ↑ risk
+
+DTRE ▸ top prescription
+  HIGH · Hepatology referral ≤ 2 weeks
+  HIGH · Fractionated bilirubin + US
+  MED  · AUDIT-C + ALD workup</pre>
+        <div class="pill-row">
+          <span class="tag high">Requires human sign-off</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ EPIDEMIOLOGY ============ -->
+  <section id="burden">
+    <div class="eyebrow">Clinical Burden</div>
+    <h2>Chronic liver disease is a large, rising, and modifiable burden</h2>
+    <div class="grid g4" style="margin-top:18px">
+      <div class="card stat"><div class="num">52,222</div><div class="lbl">U.S. deaths from chronic liver disease & cirrhosis (2023)</div><div class="src">CDC FastStats</div></div>
+      <div class="card stat"><div class="num">15.6</div><div class="lbl">Liver-disease deaths per 100,000 — 9th leading cause of death (2023)</div><div class="src">CDC FastStats</div></div>
+      <div class="card stat"><div class="num">~4.5M</div><div class="lbl">U.S. adults living with chronic liver disease (~1.8% of adults)</div><div class="src">CDC / PLOS ONE 2024</div></div>
+      <div class="card stat"><div class="num">+26%</div><div class="lbl">Rise in age-adjusted cirrhosis death rate, 2000–2019</div><div class="src">NIAAA / NIH</div></div>
+    </div>
+  </section>
+
+  <!-- ============ WORKFLOW ============ -->
+  <section id="workflow">
+    <div class="eyebrow">Workflow</div>
+    <h2>Clinical & data workflow, end to end</h2>
+    <p class="lead">From EHR data landing to a documented clinician decision. Each swimlane shows who acts and where the human-in-the-loop control sits.</p>
+
+    <div class="gcp-lane" style="margin-top:18px">
+      <div class="lane-t">Lane A · Data & Model</div>
+      <div class="flow">
+        <div class="node"><div class="t">EHR / Lab feed</div><div class="d">HL7v2 → FHIR R4</div></div>
+        <div class="arrow">→</div>
+        <div class="node"><div class="t">Ingest & normalize</div><div class="d">validate 7-lab vector</div></div>
+        <div class="arrow">→</div>
+        <div class="node"><div class="t">CRM-7B inference</div><div class="d">stage + risk</div></div>
+        <div class="arrow">→</div>
+        <div class="node"><div class="t">SHAP explainer</div><div class="d">top-3 drivers</div></div>
+      </div>
+    </div>
+    <div class="gcp-lane">
+      <div class="lane-t">Lane B · Decision & Clinician</div>
+      <div class="flow">
+        <div class="node"><div class="t">DTRE ranking</div><div class="d">next-best-actions</div></div>
+        <div class="arrow">→</div>
+        <div class="node"><div class="t">Clinician panel</div><div class="d">risk-ranked worklist</div></div>
+        <div class="arrow">→</div>
+        <div class="node"><div class="t">Accept / Modify / Reject</div><div class="d">human-in-the-loop</div></div>
+        <div class="arrow">→</div>
+        <div class="node"><div class="t">Audit log</div><div class="d">decision + rationale stored</div></div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:14px">No autonomous action is ever taken. A recommendation only becomes an order after a clinician explicitly accepts it, and every accept/modify/reject event is logged for auditability.</div>
+  </section>
+
+  <!-- ============ GOOGLE CLOUD ARCHITECTURE ============ -->
+  <section id="gcp">
+    <div class="eyebrow">Google Cloud Architecture Artifacts</div>
+    <h2>Reference deployment on Google Cloud Platform</h2>
+    <p class="lead">A HIPAA-eligible reference architecture. Ingestion is FHIR-native via the Cloud Healthcare API; inference is containerized and serverless; explainability and audit are first-class.</p>
+
+    <div class="gcp-lane" style="margin-top:18px">
+      <div class="lane-t">① Ingestion & Interoperability</div>
+      <div class="svc">
+        <div class="box"><div class="name">Cloud Healthcare API</div><div class="gc">healthcare.googleapis.com</div><div class="desc">FHIR R4 store; HL7v2 → FHIR conversion; de-identification pipeline</div></div>
+        <div class="box"><div class="name">Pub/Sub</div><div class="gc">pubsub</div><div class="desc">Event stream on new/updated Observation resources</div></div>
+        <div class="box"><div class="name">Cloud Storage</div><div class="gc">gs://vyrex-landing</div><div class="desc">Raw bundle landing zone (CMEK-encrypted)</div></div>
+      </div>
+    </div>
+
+    <div class="gcp-lane">
+      <div class="lane-t">② Model Serving — CRM-7B + DTRE</div>
+      <div class="svc">
+        <div class="box"><div class="name">Cloud Run</div><div class="gc">run.googleapis.com</div><div class="desc">Containerized CRM-7B + DTRE inference API; scale-to-zero</div></div>
+        <div class="box"><div class="name">Vertex AI</div><div class="gc">aiplatform</div><div class="desc">Model registry, training pipelines, batch scoring</div></div>
+        <div class="box"><div class="name">Artifact Registry</div><div class="gc">artifacts</div><div class="desc">Signed inference container images</div></div>
+      </div>
+    </div>
+
+    <div class="gcp-lane">
+      <div class="lane-t">③ Data, Explainability & Analytics</div>
+      <div class="svc">
+        <div class="box"><div class="name">BigQuery</div><div class="gc">bigquery</div><div class="desc">Feature store, SHAP values, cohort analytics</div></div>
+        <div class="box"><div class="name">Cloud SQL</div><div class="gc">sqladmin</div><div class="desc">Decision/audit log (accept·modify·reject)</div></div>
+        <div class="box"><div class="name">Looker</div><div class="gc">looker</div><div class="desc">Clinician dashboards & model-monitoring boards</div></div>
+      </div>
+    </div>
+
+    <div class="gcp-lane">
+      <div class="lane-t">④ Security, Identity & Governance</div>
+      <div class="svc">
+        <div class="box"><div class="name">IAM + VPC-SC</div><div class="gc">iam · accesscontextmanager</div><div class="desc">Least-privilege roles; service perimeter around PHI</div></div>
+        <div class="box"><div class="name">Cloud KMS</div><div class="gc">cloudkms</div><div class="desc">CMEK for all data at rest</div></div>
+        <div class="box"><div class="name">Cloud Audit Logs</div><div class="gc">logging</div><div class="desc">Admin + data-access trails; BAA-covered</div></div>
+      </div>
+    </div>
+
+    <h3 style="margin-top:22px">Request path (runtime)</h3>
+    <div class="flow" style="margin-top:8px">
+      <div class="node"><div class="t">FHIR Store</div><div class="d">new Observation</div></div>
+      <div class="arrow">→</div>
+      <div class="node"><div class="t">Pub/Sub</div><div class="d">trigger</div></div>
+      <div class="arrow">→</div>
+      <div class="node"><div class="t">Cloud Run</div><div class="d">CRM-7B + DTRE</div></div>
+      <div class="arrow">→</div>
+      <div class="node"><div class="t">BigQuery</div><div class="d">SHAP + features</div></div>
+      <div class="arrow">→</div>
+      <div class="node"><div class="t">Looker / App</div><div class="d">clinician review</div></div>
+    </div>
+    <div class="callout" style="margin-top:14px">Runs under a Google Cloud <b>BAA</b>. PHI stays inside a <b>VPC Service Controls</b> perimeter; the POC on this page uses only the de-identified open UCI ILPD cohort — <b>no PHI</b>.</div>
+  </section>
+
+  <!-- ============ IRB BOARD ============ -->
+  <section id="irb">
+    <div class="eyebrow">IRB Board · Human Subjects Review</div>
+    <h2>Institutional Review Board summary</h2>
+    <p class="lead">Prepared for the doctoral committee. This POC involves no patient-identifiable data; the human-subjects component is limited to expert interviews conducted under an anticipated exempt determination.</p>
+
+    <div class="grid g2" style="margin-top:18px">
+      <div class="card">
+        <h3>🛡 Human subjects protections</h3>
+        <ul style="color:var(--muted);font-size:13px;margin:4px 0 0;padding-left:18px;line-height:1.75">
+          <li>Informed consent obtained before every expert interview; participation voluntary with right to withdraw.</li>
+          <li>No PHI processed. The model uses the open, de-identified <b style="color:var(--ink)">UCI ILPD</b> cohort (CC BY 4.0).</li>
+          <li>Interview data de-identified at transcription; participant IDs stored separately from transcripts.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>🧪 Study design & interviews</h3>
+        <ul style="color:var(--muted);font-size:13px;margin:4px 0 0;padding-left:18px;line-height:1.75">
+          <li><b style="color:var(--ink)">n = 15</b> semi-structured expert interviews.</li>
+          <li>Saturation-justified (6–15; <b style="color:var(--ink)">Guest et al. 2006</b>).</li>
+          <li>Role-stratified: 3–5 per group — CMIOs / clinicians / informaticists.</li>
+          <li>Instrument: validated interview guide; audio recorded with consent.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>⚖ Risk / benefit & exempt status</h3>
+        <ul style="color:var(--muted);font-size:13px;margin:4px 0 0;padding-left:18px;line-height:1.75">
+          <li><b style="color:var(--ink)">Minimal-risk</b> research; no clinical intervention on any patient.</li>
+          <li>Anticipated <b style="color:var(--ink)">Exempt Category 2</b> (45 CFR 46.104(d)(2)) — interviews with professionals, no sensitive identifiable data.</li>
+          <li>Benefit: advances explainable, human-in-the-loop clinical decision support methodology.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>🔐 Data governance</h3>
+        <ul style="color:var(--muted);font-size:13px;margin:4px 0 0;padding-left:18px;line-height:1.75">
+          <li>All outputs illustrative; system explicitly <b style="color:var(--ink)">not for clinical use</b>.</li>
+          <li>FHIR handling isolated to de-identified data; production path would run under a Google Cloud <b style="color:var(--ink)">BAA</b> + VPC-SC.</li>
+          <li>Encrypted at rest (CMEK) and in transit; access on least-privilege IAM.</li>
+          <li>Decision/audit log retains rationale for every accept/modify/reject.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:14px"><b>Determination sought:</b> Exempt review · <b>Protocol scope:</b> expert interviews + secondary use of a public de-identified dataset · <b>PHI:</b> none.</div>
+  </section>
+
+  <!-- ============ VYREX.BIO FEATURES ============ -->
+  <section id="features">
+    <div class="eyebrow">Vyrex.BIO · Platform Features</div>
+    <h2>What Vyrex BIO™ delivers</h2>
+    <div class="grid g3" style="margin-top:18px">
+      <div class="card"><div class="feat"><div class="ic">🧬</div><div><div class="ft">FHIR-native ingestion</div><div class="fd">Standards-based intake of lab observations; drops into existing EHR data flows.</div></div></div></div>
+      <div class="card"><div class="feat"><div class="ic">📈</div><div><div class="ft">Predictive staging (CRM-7B)</div><div class="fd">Calibrated fibrosis stage + deterioration risk from a 7-lab vector.</div></div></div></div>
+      <div class="card"><div class="feat"><div class="ic">🎯</div><div><div class="ft">Prescriptive engine (DTRE)</div><div class="fd">Ranked, priority-tagged next-best-actions anchored to clinical literature.</div></div></div></div>
+      <div class="card"><div class="feat"><div class="ic">🔍</div><div><div class="ft">SHAP explainability</div><div class="fd">Top-3 drivers behind every score — no black-box outputs.</div></div></div></div>
+      <div class="card"><div class="feat"><div class="ic">🧑‍⚕️</div><div><div class="ft">Human-in-the-loop</div><div class="fd">Accept / modify / reject on every recommendation, always.</div></div></div></div>
+      <div class="card"><div class="feat"><div class="ic">📋</div><div><div class="ft">Risk-ranked worklist</div><div class="fd">Patient panel auto-sorted by deterioration risk for triage.</div></div></div></div>
+      <div class="card"><div class="feat"><div class="ic">🗂</div><div><div class="ft">Audit & governance</div><div class="fd">Every decision + rationale logged for review and compliance.</div></div></div></div>
+      <div class="card"><div class="feat"><div class="ic">☁️</div><div><div class="ft">Cloud-native & serverless</div><div class="fd">Scale-to-zero inference on Cloud Run; BAA-eligible on GCP.</div></div></div></div>
+      <div class="card"><div class="feat"><div class="ic">🔒</div><div><div class="ft">Security by design</div><div class="fd">CMEK encryption, VPC-SC perimeter, least-privilege IAM.</div></div></div></div>
+    </div>
+  </section>
+
+  <!-- ============ PATIENT PANEL ============ -->
+  <section id="panel">
+    <div class="eyebrow">Live Panel</div>
+    <h2>Clinician worklist & patient detail</h2>
+    <div class="grid" style="grid-template-columns:0.9fr 1.4fr;gap:16px;margin-top:18px" id="panelGrid">
+      <!-- patient list -->
+      <div class="card">
+        <h3>Patient panel · 14 patients · ranked by risk</h3>
+        <div class="plist">
+          <div class="prow active"><div><div class="id">VBX-1002</div><div class="who">40yr · Male</div><div class="stage">F4 (cirrhosis-range)</div></div><span class="risk-tag hi">100%</span></div>
+          <div class="prow"><div><div class="id">VBX-1003</div><div class="who">60yr · Male</div><div class="stage">F4 (cirrhosis-range)</div></div><span class="risk-tag hi">100%</span></div>
+          <div class="prow"><div><div class="id">VBX-1004</div><div class="who">66yr · Male</div><div class="stage">F4 (cirrhosis-range)</div></div><span class="risk-tag hi">100%</span></div>
+          <div class="prow"><div><div class="id">VBX-1000</div><div class="who">32yr · Male</div><div class="stage">F4 (cirrhosis-range)</div></div><span class="risk-tag hi">100%</span></div>
+          <div class="prow"><div><div class="id">VBX-1001</div><div class="who">32yr · Male</div><div class="stage">F4 (cirrhosis-range)</div></div><span class="risk-tag hi">100%</span></div>
+          <div class="prow"><div><div class="id">VBX-1008</div><div class="who">49yr · Male</div><div class="stage">F3–F4</div></div><span class="risk-tag mid">82%</span></div>
+          <div class="prow"><div><div class="id">VBX-1006</div><div class="who">46yr · Male</div><div class="stage">F3–F4</div></div><span class="risk-tag mid">82%</span></div>
+          <div class="prow"><div><div class="id">VBX-1007</div><div class="who">38yr · Male</div><div class="stage">F3–F4</div></div><span class="risk-tag mid">82%</span></div>
+          <div class="prow"><div><div class="id">VBX-1005</div><div class="who">50yr · Male</div><div class="stage">F3–F4</div></div><span class="risk-tag mid">82%</span></div>
+          <div class="prow"><div><div class="id">VBX-1013</div><div class="who">16yr · Male</div><div class="stage">F0–F1 minimal</div></div><span class="risk-tag lo">8%</span></div>
+          <div class="prow"><div><div class="id">VBX-1012</div><div class="who">24yr · Female</div><div class="stage">F0–F1 minimal</div></div><span class="risk-tag lo">8%</span></div>
+          <div class="prow"><div><div class="id">VBX-1011</div><div class="who">21yr · Male</div><div class="stage">F0–F1 minimal</div></div><span class="risk-tag lo">7%</span></div>
+          <div class="prow"><div><div class="id">VBX-1010</div><div class="who">18yr · Male</div><div class="stage">F0–F1 minimal</div></div><span class="risk-tag lo">5%</span></div>
+          <div class="prow"><div><div class="id">VBX-1009</div><div class="who">21yr · Male</div><div class="stage">F0–F1 minimal</div></div><span class="risk-tag lo">4%</span></div>
+        </div>
+      </div>
+
+      <!-- detail -->
+      <div class="card">
+        <h3>Patient detail · VBX-1002 · CRM-7B staging + DTRE guidance</h3>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 16px">
+          <span class="tag high">F4 (cirrhosis-range)</span>
+          <span class="who" style="color:var(--muted);font-size:12px">40 years · Male · severity index 0.99</span>
+          <span class="risk-tag hi" style="margin-left:auto;font-size:13px">100% DETERIORATION RISK</span>
+        </div>
+
+        <h3>Clinical labs (FHIR-ingested)</h3>
+        <div class="grid g4" style="gap:10px;margin-bottom:16px">
+          <div class="labcard"><div class="lk">Total bilirubin</div><div class="lv">30.8</div></div>
+          <div class="labcard"><div class="lk">Direct bilirubin</div><div class="lv">18.3</div></div>
+          <div class="labcard"><div class="lk">ALT (SGPT)</div><div class="lv">110</div></div>
+          <div class="labcard"><div class="lk">AST (SGOT)</div><div class="lv">186</div></div>
+          <div class="labcard"><div class="lk">Alk phosphatase</div><div class="lv">285</div></div>
+          <div class="labcard"><div class="lk">Albumin</div><div class="lv">2.7</div></div>
+          <div class="labcard"><div class="lk">A/G ratio</div><div class="lv">0.5</div></div>
+        </div>
+
+        <h3>Why this score — top 3 explanatory factors (SHAP)</h3>
+        <ul class="shap" style="padding-left:16px;margin:6px 0 18px">
+          <li><span class="code">ALT (SGPT) = 110</span> → <span class="up">increases risk</span></li>
+          <li><span class="code">Direct bilirubin = 18.3</span> → <span class="up">increases risk</span></li>
+          <li><span class="code">Alk phosphatase = 285</span> → <span class="up">increases risk</span></li>
+        </ul>
+
+        <h3>DTRE ranked next-best-actions</h3>
+        <div class="action">
+          <div class="pr"><span class="tag high">HIGH</span></div>
+          <div class="body"><div class="a">Hepatology referral within 2 weeks</div><div class="r">High deterioration risk; specialist staging + management.</div>
+            <div class="btns"><button class="acc">Accept</button><button class="mod">Modify</button><button class="rej">Reject</button></div></div>
+        </div>
+        <div class="action">
+          <div class="pr"><span class="tag high">HIGH</span></div>
+          <div class="body"><div class="a">Order fractionated bilirubin + abdominal ultrasound</div><div class="r">Elevated total bilirubin suggests cholestasis/parenchymal injury.</div>
+            <div class="btns"><button class="acc">Accept</button><button class="mod">Modify</button><button class="rej">Reject</button></div></div>
+        </div>
+        <div class="action">
+          <div class="pr"><span class="tag med">MEDIUM</span></div>
+          <div class="body"><div class="a">Assess alcohol-related injury; AUDIT-C + cessation pathway</div><div class="r">AST/ALT ratio &gt;1.5 pattern consistent with ALD.</div>
+            <div class="btns"><button class="acc">Accept</button><button class="mod">Modify</button><button class="rej">Reject</button></div></div>
+        </div>
+        <div class="action">
+          <div class="pr"><span class="tag med">MEDIUM</span></div>
+          <div class="body"><div class="a">Nutrition consult + albumin trend in 4 weeks</div><div class="r">Low albumin indicates synthetic dysfunction.</div>
+            <div class="btns"><button class="acc">Accept</button><button class="mod">Modify</button><button class="rej">Reject</button></div></div>
+        </div>
+        <div class="action">
+          <div class="pr"><span class="tag med">MEDIUM</span></div>
+          <div class="body"><div class="a">GGT + cholestatic workup</div><div class="r">Elevated alkaline phosphatase; rule out biliary cause.</div>
+            <div class="btns"><button class="acc">Accept</button><button class="mod">Modify</button><button class="rej">Reject</button></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FOOTER ============ -->
+  <footer>
+    <div><b style="color:var(--ink)">Model:</b> CRM-7B staging proxy (POC) · HistGradientBoosting classifier · explainability: SHAP · test ROC-AUC 0.756, PR-AUC 0.898, Brier 0.183 (n=146)</div>
+    <div style="margin-top:10px"><b style="color:var(--ink)">Data sources (weekly refresh):</b></div>
+    <div class="ft-src">
+      <span class="pill">UCI ILPD — Indian Liver Patient Dataset (CC BY 4.0)</span>
+      <span class="pill">CDC NCHS — Chronic Liver Disease Mortality (Public domain)</span>
+      <span class="pill">NIH NIDDK — Liver Disease Burden (Public domain)</span>
+      <span class="pill">NCBI PMC — Liver epidemiology literature (Open access)</span>
+    </div>
+    <div style="margin-top:12px;max-width:900px">Vyrex BIO™ Labs Inc. — proof-of-concept for GGU DBA 9000 research. Architecture mirrors the V10 proposal: FHIR-native ingestion → CRM-7B staging → DTRE optimization → SHAP explainability → human-in-the-loop accept/modify/reject. All outputs are illustrative; no patient data; not for clinical use.</div>
+  </footer>
+
+</div>
+</div><!-- /overview tab -->
+
+<!-- ================= LIVE SESSION TAB ================= -->
+<div class="tabpanel" id="tab-session">
+<div class="wrap">
+
+  <section id="live" style="border-bottom:none;padding-bottom:14px">
+    <div class="eyebrow">Prescriptive Engine · Doctor's Live Workflow</div>
+    <h1>A live clinical session, end to end</h1>
+    <p class="lead">How a hepatologist uses Vyrex BIO at the point of care: a <b style="color:var(--ink)">Model Council</b> and a <b style="color:var(--ink)">Deep Research</b> pass feed the CRM-7B staging model and the DTRE prescriptive engine — producing an explainable, standards-coded prescription the physician signs off.</p>
+    <div class="session-head" style="margin-top:18px">
+      <div>
+        <div class="pt">Bedside consult · Hepatology Clinic</div>
+        <div class="sub" id="personaSub">Patient VBX-1002 · 40 y · Male · reason for visit: abnormal LFTs, fatigue</div>
+      </div>
+      <div style="flex:1"></div>
+      <div class="live-dot"><i></i> LIVE SESSION · 14:02 UTC</div>
+    </div>
+
+    <!-- persona picker -->
+    <div class="persona-pick">
+      <div class="pp-label">DTRE test pilot — pick a patient persona to sample:</div>
+      <div class="pp-btns" id="personaBtns">
+        <button class="pp active" data-p="p1002" onclick="loadPersona('p1002',this)"><b>VBX-1002</b><small>40y M · F4 · 100%</small></button>
+        <button class="pp" data-p="p1005" onclick="loadPersona('p1005',this)"><b>VBX-1005</b><small>50y M · F3–F4 · 82%</small></button>
+        <button class="pp" data-p="p1010" onclick="loadPersona('p1010',this)"><b>VBX-1010</b><small>18y M · F0–F1 · 5%</small></button>
+        <button class="pp" data-p="p1012" onclick="loadPersona('p1012',this)"><b>VBX-1012</b><small>24y F · F0–F1 · 8%</small></button>
+        <button class="pp" data-p="p1099" onclick="loadPersona('p1099',this)"><b>VBX-1099</b><small>57y M · borderline · split</small></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="labs">
+    <div class="eyebrow">FHIR-Ingested Labs</div>
+    <h2>Patient lab panel</h2>
+    <p class="lead">The 7-lab observation vector CRM-7B stages from, updated for the selected persona.</p>
+    <div class="labs-grid" id="labsGrid" style="margin-top:16px">
+      <div class="labcard"><div class="lk">Total bilirubin</div><div class="lv">30.8</div></div>
+      <div class="labcard"><div class="lk">Direct bilirubin</div><div class="lv">18.3</div></div>
+      <div class="labcard"><div class="lk">ALT (SGPT)</div><div class="lv">110</div></div>
+      <div class="labcard"><div class="lk">AST (SGOT)</div><div class="lv">186</div></div>
+      <div class="labcard"><div class="lk">Alk phosphatase</div><div class="lv">285</div></div>
+      <div class="labcard"><div class="lk">Albumin</div><div class="lv">2.7</div></div>
+      <div class="labcard"><div class="lk">A/G ratio</div><div class="lv">0.5</div></div>
+    </div>
+  </section>
+
+  <section id="council">
+    <div class="eyebrow">Model Council</div>
+    <h2>Multiple models cross-check before the engine commits</h2>
+    <p class="lead">Rather than trusting a single model, Vyrex runs a council: each member scores the case independently, then a consensus check gates the result. Ensemble cross-checking is an established way to reduce single-model overconfidence and flag divergent cases for clinician scrutiny (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11856777/">Epistemic Uncertainty Estimation for CDS, J Pers Med 2025</a>).</p>
+    <div class="council" id="councilRow" style="margin-top:16px">
+      <div class="model-chip"><div class="mn">CRM-7B</div><div class="mrole">Primary staging</div><div class="mstat ok">✓ scored</div><div class="conf">0.99</div></div>
+      <div class="model-chip"><div class="mn">GBM-Verifier</div><div class="mrole">Independent gradient model</div><div class="mstat ok">✓ agrees</div><div class="conf">0.97</div></div>
+      <div class="model-chip"><div class="mn">Rule-Guard</div><div class="mrole">Guideline rule engine</div><div class="mstat ok">✓ agrees</div><div class="conf">F4</div></div>
+      <div class="model-chip"><div class="mn">Calibrator</div><div class="mrole">Brier-score calibration</div><div class="mstat ok">✓ in range</div><div class="conf">Brier .18</div></div>
+    </div>
+    <div class="callout" id="consensusNote" style="margin-top:14px"><b>Council consensus: 4/4 agree — F4 (cirrhosis-range), 100% deterioration risk.</b> Agreement threshold met, so the case proceeds to the DTRE engine. Had the models diverged beyond tolerance, the session would flag for mandatory specialist review. A well-calibrated low Brier score means a stated risk matches observed outcomes (<a href="https://www.clinicalpredictionmodels.org/extra-material/chapter-15">Clinical Prediction Models, Ch. 15</a>).</div>
+  </section>
+
+  <section id="deepresearch">
+    <div class="eyebrow">Deep Research · Evidence Retrieval</div>
+    <h2>Every recommendation is grounded in current literature</h2>
+    <p class="lead">In parallel, a Deep Research pass retrieves and ranks the guideline evidence behind each candidate action, so the physician sees not just what is recommended but why and from where. This transparency directly supports the clinician's ability to independently review the basis for each recommendation.</p>
+    <div class="grid g3" style="margin-top:16px">
+      <div class="card"><h3>AASLD cirrhosis guidance</h3><p style="color:var(--muted);font-size:12.5px;margin:0">Elevated bilirubin + low albumin in cirrhosis-range disease → prioritize hepatology staging and synthetic-function workup.</p><div style="margin-top:8px"><span class="tag low">retrieved · ranked #1</span></div></div>
+      <div class="card"><h3>ALD / AUDIT-C pathway</h3><p style="color:var(--muted);font-size:12.5px;margin:0">AST/ALT ratio &gt;1.5 pattern → screen for alcohol-related liver injury with AUDIT-C and cessation support.</p><div style="margin-top:8px"><span class="tag low">retrieved · ranked #2</span></div></div>
+      <div class="card"><h3>Cholestatic workup</h3><p style="color:var(--muted);font-size:12.5px;margin:0">Elevated alkaline phosphatase → fractionate with GGT and image the biliary tree to exclude obstruction.</p><div style="margin-top:8px"><span class="tag low">retrieved · ranked #3</span></div></div>
+    </div>
+  </section>
+
+  <section id="pipeline-live">
+    <div class="eyebrow">Live Interaction · CRM-7B ⇄ DTRE</div>
+    <h2>What happens in the room, step by step</h2>
+    <div class="grid session-grid" style="grid-template-columns:1.15fr .85fr;gap:20px;margin-top:16px">
+      <div class="pipe" id="pipe">
+        <div class="pstep"><div class="ring">1</div><div><div class="ph">Labs arrive via FHIR</div><div class="pb">EHR pushes a FHIR R4 Observation bundle (7 liver labs, LOINC-coded) the moment results post. No manual entry.</div></div></div>
+        <div class="pstep"><div class="ring">2</div><div><div class="ph">CRM-7B stages the patient</div><div class="pb">Model returns F4 (cirrhosis-range), severity index 0.99, 100% deterioration risk. Council verifies (4/4).</div><span class="agree">✓ council consensus</span></div></div>
+        <div class="pstep"><div class="ring">3</div><div><div class="ph">SHAP explains the score</div><div class="pb">Top-3 drivers surfaced live: ALT 110, direct bilirubin 18.3, alk phosphatase 285 — all pushing risk up.</div></div></div>
+        <div class="pstep"><div class="ring">4</div><div><div class="ph">DTRE ranks next-best-actions</div><div class="pb">Engine maps risk tier + lab pattern + Deep Research evidence to a ranked, priority-tagged action list.</div></div></div>
+        <div class="pstep"><div class="ring">5</div><div><div class="ph">Physician reviews &amp; signs</div><div class="pb">Doctor accepts, modifies, or rejects each item. Accepted actions become the coded prescription below; every decision is audit-logged.</div><span class="agree">✓ human-in-the-loop</span></div></div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:11px;color:var(--faint);font-family:var(--mono);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px"><span>LIVE FEED · sample data</span><span style="display:flex;gap:6px"><button id="pauseBtn" onclick="toggleLoop()" style="font-size:10px;font-weight:700;color:var(--navy);background:#fff;border:1px solid var(--border2);border-radius:6px;padding:3px 9px;cursor:pointer">⏸ pause</button><button id="replayBtn" onclick="restartLoop()" style="font-size:10px;font-weight:700;color:var(--blue);background:var(--blue-soft);border:1px solid #c6ddf5;border-radius:6px;padding:3px 9px;cursor:pointer">↻ replay</button></span></div>
+<pre id="liveFeed" data-persona-full="" data-full="14:02:03  FHIR bundle received  ✓
+14:02:03  labs: TB 30.8 · DB 18.3
+          ALT 110 · AST 186
+          ALP 285 · Alb 2.7 · A/G 0.5
+14:02:04  CRM-7B ▸ F4 · risk 100%
+14:02:04  council ▸ 4/4 agree
+14:02:05  SHAP ▸ ALT, D-bili, ALP
+14:02:05  DeepResearch ▸ 3 sources
+14:02:06  DTRE ▸ 5 actions ranked
+14:02:12  MD ▸ 3 accepted · 0 rejected
+14:02:12  Rx ▸ signed &amp; logged  ✓">14:02:03  FHIR bundle received  ✓
+14:02:03  labs: TB 30.8 · DB 18.3
+          ALT 110 · AST 186
+          ALP 285 · Alb 2.7 · A/G 0.5
+14:02:04  CRM-7B ▸ F4 · risk 100%
+14:02:04  council ▸ 4/4 agree
+14:02:05  SHAP ▸ ALT, D-bili, ALP
+14:02:05  DeepResearch ▸ 3 sources
+14:02:06  DTRE ▸ 5 actions ranked
+14:02:12  MD ▸ 3 accepted · 0 rejected
+14:02:12  Rx ▸ signed &amp; logged  ✓</pre>
+        <div class="pill-row"><span class="tag low">audit-logged</span><span class="tag new">signed</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="prescription">
+    <div class="eyebrow">Prescriptive Output</div>
+    <h2>The signed prescription</h2>
+    <p class="lead">The accepted actions render as a standards-coded prescription — orders, referrals, and medications with RxNorm / LOINC / SNOMED CT codes so it flows straight back into the EHR.</p>
+    <div class="grid session-grid" style="grid-template-columns:1.2fr .8fr;gap:20px;margin-top:16px">
+      <div class="rx">
+        <div class="rx-top"><div class="rxsym">℞</div><div><div class="rxttl">Vyrex BIO — Clinical Order Set</div><div class="rxsub">Generated by DTRE · reviewed &amp; signed by attending</div></div></div>
+        <div class="rx-body">
+          <div class="rx-line"><span class="rl">Patient</span><span class="rv" id="rxPatient">VBX-1002 · 40 y · Male</span></div>
+          <div class="rx-line"><span class="rl">Assessment</span><span class="rv" id="rxAssessment">Cirrhosis, unspecified · ICD-10 K74.60</span></div>
+          <div class="rx-line"><span class="rl">Risk</span><span class="rv" id="rxRisk">F4 · 100% deterioration (CRM-7B, council-verified)</span></div>
+          <div style="height:8px"></div>
+          <div class="escalate-banner" id="escalateBanner">⛔ Council disagreement — consensus not reached. DTRE recommendation withheld. Escalate to specialist for manual staging before any order is generated.</div>
+          <div id="rxOrders">
+          <div class="rx-item" data-rx><div class="ri-head"><div class="ri-name">1 · Hepatology referral — within 2 weeks</div><span class="ri-state accepted">Accepted</span></div><div class="ri-note">Urgent specialist staging &amp; management for cirrhosis-range disease.</div><div class="ri-code">SNOMED CT 306138006 · priority HIGH</div><div class="ri-btns"><button class="acc" onclick="rxSet(this,'accepted')">Accept</button><button class="mod" onclick="rxSet(this,'modified')">Modify</button><button class="rej" onclick="rxSet(this,'rejected')">Reject</button></div></div>
+          <div class="rx-item" data-rx><div class="ri-head"><div class="ri-name">2 · Fractionated bilirubin + abdominal ultrasound</div><span class="ri-state accepted">Accepted</span></div><div class="ri-note">Characterize cholestasis / parenchymal injury; image biliary tree.</div><div class="ri-code">LOINC 1968-7 (D-bili) · LOINC 24558-9 (US abd) · priority HIGH</div><div class="ri-btns"><button class="acc" onclick="rxSet(this,'accepted')">Accept</button><button class="mod" onclick="rxSet(this,'modified')">Modify</button><button class="rej" onclick="rxSet(this,'rejected')">Reject</button></div></div>
+          <div class="rx-item" data-rx><div class="ri-head"><div class="ri-name">3 · Spironolactone 100 mg PO daily</div><span class="ri-state accepted">Accepted</span></div><div class="ri-dose">100 mg · oral · once daily · titrate to response</div><div class="ri-note">Fluid / portal-hypertension management per cirrhosis pathway; monitor K⁺ and renal function.</div><div class="ri-code">RxNorm 20610 · priority MEDIUM</div><div class="ri-btns"><button class="acc" onclick="rxSet(this,'accepted')">Accept</button><button class="mod" onclick="rxSet(this,'modified')">Modify</button><button class="rej" onclick="rxSet(this,'rejected')">Reject</button></div></div>
+          <div class="rx-item" data-rx><div class="ri-head"><div class="ri-name">4 · AUDIT-C screen + cessation pathway</div><span class="ri-state accepted">Accepted</span></div><div class="ri-note">AST/ALT &gt;1.5 pattern consistent with alcohol-related injury.</div><div class="ri-code">SNOMED CT 713107007 · priority MEDIUM</div><div class="ri-btns"><button class="acc" onclick="rxSet(this,'accepted')">Accept</button><button class="mod" onclick="rxSet(this,'modified')">Modify</button><button class="rej" onclick="rxSet(this,'rejected')">Reject</button></div></div>
+          <div class="rx-item" data-rx><div class="ri-head"><div class="ri-name">5 · Nutrition consult + albumin trend in 4 weeks</div><span class="ri-state accepted">Accepted</span></div><div class="ri-note">Low albumin (2.7) indicates synthetic dysfunction.</div><div class="ri-code">LOINC 1751-7 (albumin) · priority MEDIUM</div><div class="ri-btns"><button class="acc" onclick="rxSet(this,'accepted')">Accept</button><button class="mod" onclick="rxSet(this,'modified')">Modify</button><button class="rej" onclick="rxSet(this,'rejected')">Reject</button></div></div>
+          </div>
+          <div class="rx-summary" id="rxSummary">5 accepted · 0 modified · 0 rejected</div>
+          <div class="override-note" id="overrideNote">⚠ Physician override — Spironolactone rejected pending potassium &amp; renal review. Decision audit-logged.</div>
+          <div class="rx-sign">
+            <div><div style="font-size:11px;color:var(--muted)">Signed by</div><div class="sig">A. Hepatologist, MD</div></div>
+            <div style="text-align:right;font-size:11px;color:var(--muted)">2026-07-02 · 14:02 UTC<br/>e-signature · audit-logged</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="card"><h3>Why the doctor can trust it</h3>
+          <ul style="color:var(--muted);font-size:12.5px;margin:6px 0 0;padding-left:18px;line-height:1.75">
+            <li><b style="color:var(--ink)">Council-verified</b> — 4 models agreed before any action was proposed.</li>
+            <li><b style="color:var(--ink)">Evidence-linked</b> — each order traces to a Deep Research source.</li>
+            <li><b style="color:var(--ink)">Explainable</b> — SHAP shows which labs drove the risk (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11513550/">Clin Transl Sci 2024</a>).</li>
+            <li><b style="color:var(--ink)">Physician-owned</b> — nothing is ordered without an explicit signature.</li>
+            <li><b style="color:var(--ink)">Standards-coded</b> — ICD-10, LOINC, RxNorm, SNOMED CT for clean EHR write-back.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:14px">Illustrative order set for a proof-of-concept defense demo. Medication example (spironolactone) shown to demonstrate RxNorm coding and dosing structure — <b>not a validated clinical recommendation and not for clinical use</b>.</div>
+  </section>
+
+  <section id="standards">
+    <div class="eyebrow">Clinical Standards, Interoperability &amp; Regulatory Fit</div>
+    <h2>Built to the standards hospitals already run on</h2>
+    <p class="lead">Vyrex BIO is designed to interoperate with the clinical data standards required across US health IT, so recommendations ingest and write back cleanly to any certified EHR.</p>
+    <div class="std-grid" style="margin-top:16px">
+      <div class="std"><div class="sc">HL7 FHIR R4</div><div class="sd">Normative REST/JSON standard for exchanging health data; the version mandated by ONC's 21st Century Cures Act rules.</div><span class="sk"><a href="https://hl7.org/fhir/R4/">hl7.org/fhir/R4</a></span></div>
+      <div class="std"><div class="sc">HL7 v2</div><div class="sd">The workhorse messaging standard in ~95% of US healthcare orgs — ADT, orders, and lab results over existing interfaces.</div><span class="sk"><a href="https://www.nlm.nih.gov/oet/ed/healthdatastandards/03-300.html">NLM</a></span></div>
+      <div class="std"><div class="sc">SNOMED CT</div><div class="sd">The most comprehensive clinical terminology; federally designated for US clinical data exchange. Used here for referrals &amp; findings.</div><span class="sk"><a href="https://www.nlm.nih.gov/healthit/snomedct/index.html">NLM</a></span></div>
+      <div class="std"><div class="sc">LOINC</div><div class="sd">Universal codes for lab observations (ALT, bilirubin, albumin…) — the canonical identifiers for ingesting liver labs from any lab/EHR.</div><span class="sk"><a href="https://loinc.org">loinc.org</a></span></div>
+      <div class="std"><div class="sc">ICD-10-CM</div><div class="sd">HIPAA-mandated US diagnosis coding (e.g. K74.60 cirrhosis), maintained by CMS &amp; NCHS.</div><span class="sk"><a href="https://www.cms.gov/medicare/coding-billing/icd-10-codes">CMS</a></span></div>
+      <div class="std"><div class="sc">RxNorm</div><div class="sd">NLM normalized medication naming so prescriptive/medication output is unambiguous to any pharmacy or EHR system.</div><span class="sk"><a href="https://www.nlm.nih.gov/research/umls/rxnorm/index.html">NLM</a></span></div>
+      <div class="std"><div class="sc">USCDI</div><div class="sd">ONC's required core data classes for nationwide interoperability and Health IT Certification (Draft v7, Jan 2026).</div><span class="sk"><a href="https://healthit.gov/test-method/united-states-core-data-for-interoperability-uscdi/">ONC</a></span></div>
+      <div class="std"><div class="sc">SMART on FHIR</div><div class="sd">OAuth 2.0 app-launch framework for embedding CDS inside certified EHRs — the standard EHR integration pathway.</div><span class="sk"><a href="https://build.fhir.org/ig/HL7/smart-app-launch/app-launch.html">HL7</a></span></div>
+    </div>
+  </section>
+
+  <section id="hipaa">
+    <div class="eyebrow">HIPAA, Privacy &amp; Security</div>
+    <h2>Meets US health-data privacy &amp; security obligations end to end</h2>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card"><h3><span class="check">✓</span> Privacy &amp; Security Rules</h3><p style="color:var(--muted);font-size:12.5px;margin:0">Administrative, physical, and technical safeguards for ePHI per the HIPAA Security Rule (45 CFR Part 164), plus minimum-necessary use and patient access rights under the Privacy Rule (<a href="https://www.hhs.gov/hipaa/for-professionals/security/index.html">HHS</a>).</p></div>
+      <div class="card"><h3><span class="check">✓</span> Business Associate Agreement</h3><p style="color:var(--muted);font-size:12.5px;margin:0">Cloud deployment runs under a HIPAA BAA — required whenever a cloud provider creates, receives, maintains, or transmits ePHI, even if only encrypted (<a href="https://www.hhs.gov/hipaa/for-professionals/special-topics/health-information-technology/cloud-computing/index.html">HHS Cloud Guidance</a>).</p></div>
+      <div class="card"><h3><span class="check">✓</span> De-identification</h3><p style="color:var(--muted);font-size:12.5px;margin:0">This POC uses only the de-identified open UCI ILPD cohort. Production paths follow 45 CFR §164.514 — Safe Harbor (18 identifiers removed) or Expert Determination (<a href="https://www.hhs.gov/hipaa/for-professionals/special-topics/de-identification/index.html">HHS</a>).</p></div>
+      <div class="card"><h3><span class="check">✓</span> Encryption at rest &amp; in transit</h3><p style="color:var(--muted);font-size:12.5px;margin:0">NIST-standard encryption renders breached data unusable and is the industry expectation under §164.312; the Dec 2024 Security Rule NPRM would make it effectively mandatory (<a href="https://www.hhs.gov/hipaa/for-professionals/breach-notification/guidance/index.html">HHS</a>).</p></div>
+      <div class="card"><h3><span class="check">✓</span> Audit controls &amp; access logging</h3><p style="color:var(--muted);font-size:12.5px;margin:0">Every accept/modify/reject and data access is logged per the §164.312(b) audit-control standard — who accessed PHI, when, and what they did (<a href="https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-C/section-164.312">eCFR §164.312</a>).</p></div>
+      <div class="card"><h3><span class="check">✓</span> Breach notification (HITECH)</h3><p style="color:var(--muted);font-size:12.5px;margin:0">HITECH breach-notification obligations honored — affected individuals notified within 60 days; HHS &amp; media for breaches over 500 (<a href="https://www.hhs.gov/hipaa/for-professionals/breach-notification/laws-regulations/final-rule-update/hitech/index.html">HHS</a>).</p></div>
+      <div class="card"><h3><span class="check">✓</span> SOC 2 Type II</h3><p style="color:var(--muted);font-size:12.5px;margin:0">Independent attestation of the operating effectiveness of security controls — the de facto trust standard hospitals require since HIPAA has no certification (<a href="https://circle.healthcare/blogs/soc2-vs-hipaa-healthcare-tech-vendors/">SOC 2 vs HIPAA</a>).</p></div>
+      <div class="card"><h3><span class="check">✓</span> HITRUST CSF</h3><p style="color:var(--muted);font-size:12.5px;margin:0">Alignment to the certifiable healthcare security framework that consolidates HIPAA/HITECH, NIST, and ISO 27001 into one assessment (<a href="https://learn.microsoft.com/en-us/compliance/regulatory/offering-hitrust">HITRUST CSF</a>).</p></div>
+    </div>
+  </section>
+
+  <section id="fda">
+    <div class="eyebrow">Regulatory Posture · FDA CDS</div>
+    <h2>Designed as Non-Device Clinical Decision Support</h2>
+    <p class="lead">Vyrex is architected to satisfy the four Non-Device CDS criteria of the 21st Century Cures Act, as clarified in the FDA's Jan 2026 final CDS guidance (<a href="https://www.fda.gov/media/109618/download">FDA CDS Guidance, Jan 2026</a>).</p>
+    <div class="grid g4" style="margin-top:16px">
+      <div class="card"><h3>Criterion 1</h3><p style="color:var(--muted);font-size:12px;margin:0">No processing of medical images or raw IVD/signal-acquisition data — the engine works from structured lab values.</p></div>
+      <div class="card"><h3>Criterion 2</h3><p style="color:var(--muted);font-size:12px;margin:0">Displays and analyzes medical information (labs, staging) that is not an image or acquired signal.</p></div>
+      <div class="card"><h3>Criterion 3</h3><p style="color:var(--muted);font-size:12px;margin:0">Provides recommendations to a healthcare professional about diagnosis and treatment.</p></div>
+      <div class="card"><h3>Criterion 4</h3><p style="color:var(--muted);font-size:12px;margin:0">SHAP + Deep Research let the clinician independently review the basis for every recommendation and not rely primarily on the software.</p></div>
+    </div>
+    <div class="callout" style="margin-top:14px">The transparent, explainable, human-in-the-loop design is both a patient-safety best practice and the configuration that keeps CDS outside device regulation (<a href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents/clinical-decision-support-software">FDA CDS Guidance</a>). <b>This is a proof-of-concept research demo — not a cleared or approved medical device, and not for clinical use.</b></div>
+  </section>
+
+  <footer>
+    <div><b style="color:var(--ink)">Standards &amp; compliance sources:</b> HL7.org · HHS.gov · FDA.gov · NLM/NIH · ONC HealthIT.gov · CMS.gov · LOINC.org · eCFR.gov · PMC. Full citations linked inline above.</div>
+    <div style="margin-top:12px;max-width:900px">Vyrex BIO™ Labs Inc. — proof-of-concept for GGU DBA 9000 research. Live-session workflow, Model Council, Deep Research, sample data, and prescription are illustrative; no patient data; not a medical device; not for clinical use.</div>
+  </footer>
+
+</div>
+</div><!-- /session tab -->
+
+<script>
+/* ===== Live Session loop engine ===== */
+var timers=[];
+var looping=false;
+var paused=false;
+var userTouched=false;
+
+function clearTimers(){ timers.forEach(clearTimeout); timers=[]; }
+function at(ms, fn){ timers.push(setTimeout(fn, ms)); }
+
+var currentPersona='p1002';
+
+/* ===== Persona datasets (DTRE test pilot) ===== */
+var PERSONAS={
+  p1002:{
+    sub:'Patient VBX-1002 \u00b7 40 y \u00b7 Male \u00b7 reason for visit: abnormal LFTs, fatigue',
+    labs:{'Total bilirubin':'30.8','Direct bilirubin':'18.3','ALT (SGPT)':'110','AST (SGOT)':'186','Alk phosphatase':'285','Albumin':'2.7','A/G ratio':'0.5'},
+    escalate:false,
+    council:[['CRM-7B','Primary staging','\u2713 scored','ok','0.99'],['GBM-Verifier','Independent gradient model','\u2713 agrees','ok','0.97'],['Rule-Guard','Guideline rule engine','\u2713 agrees','ok','F4'],['Calibrator','Brier-score calibration','\u2713 in range','ok','Brier .18']],
+    consensus:'<b>Council consensus: 4/4 agree \u2014 F4 (cirrhosis-range), 100% deterioration risk.</b> Agreement threshold met, so the case proceeds to the DTRE engine. A well-calibrated low Brier score means a stated risk matches observed outcomes (<a href="https://www.clinicalpredictionmodels.org/extra-material/chapter-15">Clinical Prediction Models, Ch. 15</a>).',
+    patient:'VBX-1002 \u00b7 40 y \u00b7 Male', assessment:'Cirrhosis, unspecified \u00b7 ICD-10 K74.60', risk:'F4 \u00b7 100% deterioration (CRM-7B, council-verified)',
+    feed:['14:02:03  FHIR bundle received  \u2713','14:02:03  labs: TB 30.8 \u00b7 DB 18.3','          ALT 110 \u00b7 AST 186','          ALP 285 \u00b7 Alb 2.7 \u00b7 A/G 0.5','14:02:04  CRM-7B \u25b8 F4 \u00b7 risk 100%','14:02:04  council \u25b8 4/4 agree','14:02:05  SHAP \u25b8 ALT, D-bili, ALP','14:02:05  DeepResearch \u25b8 3 sources','14:02:06  DTRE \u25b8 5 actions ranked','14:02:12  MD \u25b8 3 accepted \u00b7 0 rejected','14:02:12  Rx \u25b8 signed & logged  \u2713'],
+    orders:[
+      {name:'1 \u00b7 Hepatology referral \u2014 within 2 weeks',note:'Urgent specialist staging &amp; management for cirrhosis-range disease.',code:'SNOMED CT 306138006 \u00b7 priority HIGH'},
+      {name:'2 \u00b7 Fractionated bilirubin + abdominal ultrasound',note:'Characterize cholestasis / parenchymal injury; image biliary tree.',code:'LOINC 1968-7 (D-bili) \u00b7 LOINC 24558-9 (US abd) \u00b7 priority HIGH'},
+      {name:'3 \u00b7 Spironolactone 100 mg PO daily',dose:'100 mg \u00b7 oral \u00b7 once daily \u00b7 titrate to response',note:'Fluid / portal-hypertension management per cirrhosis pathway; monitor K\u207a and renal function.',code:'RxNorm 20610 \u00b7 priority MEDIUM'},
+      {name:'4 \u00b7 AUDIT-C screen + cessation pathway',note:'AST/ALT &gt;1.5 pattern consistent with alcohol-related injury.',code:'SNOMED CT 713107007 \u00b7 priority MEDIUM'},
+      {name:'5 \u00b7 Nutrition consult + albumin trend in 4 weeks',note:'Low albumin (2.7) indicates synthetic dysfunction.',code:'LOINC 1751-7 (albumin) \u00b7 priority MEDIUM'}
+    ]
+  },
+  p1005:{
+    sub:'Patient VBX-1005 \u00b7 50 y \u00b7 Male \u00b7 reason for visit: fatigue, elevated transaminases',
+    labs:{'Total bilirubin':'3.6','Direct bilirubin':'1.9','ALT (SGPT)':'88','AST (SGOT)':'132','Alk phosphatase':'176','Albumin':'3.4','A/G ratio':'0.9'},
+    escalate:false,
+    council:[['CRM-7B','Primary staging','\u2713 scored','ok','0.82'],['GBM-Verifier','Independent gradient model','\u2713 agrees','ok','0.79'],['Rule-Guard','Guideline rule engine','\u2713 agrees','ok','F3\u2013F4'],['Calibrator','Brier-score calibration','\u2713 in range','ok','Brier .18']],
+    consensus:'<b>Council consensus: 4/4 agree \u2014 F3\u2013F4 (advanced fibrosis), 82% deterioration risk.</b> Elevated but sub-cirrhotic staging; DTRE prioritizes confirmatory staging and risk-factor control (<a href="https://www.clinicalpredictionmodels.org/extra-material/chapter-15">Clinical Prediction Models, Ch. 15</a>).',
+    patient:'VBX-1005 \u00b7 50 y \u00b7 Male', assessment:'Hepatic fibrosis, advanced \u00b7 ICD-10 K74.0', risk:'F3\u2013F4 \u00b7 82% deterioration (CRM-7B, council-verified)',
+    feed:['14:06:11  FHIR bundle received  \u2713','14:06:11  labs: TB 3.6 \u00b7 DB 1.9','          ALT 88 \u00b7 AST 132','          ALP 176 \u00b7 Alb 3.4 \u00b7 A/G 0.9','14:06:12  CRM-7B \u25b8 F3\u2013F4 \u00b7 risk 82%','14:06:12  council \u25b8 4/4 agree','14:06:13  SHAP \u25b8 AST, ALT, ALP','14:06:13  DeepResearch \u25b8 2 sources','14:06:14  DTRE \u25b8 4 actions ranked','14:06:19  MD \u25b8 reviewing','14:06:19  Rx \u25b8 draft ready  \u2713'],
+    orders:[
+      {name:'1 \u00b7 FibroScan / elastography \u2014 confirm stage',note:'Non-invasive confirmation of advanced fibrosis before escalation.',code:'SNOMED CT 707848009 \u00b7 priority HIGH'},
+      {name:'2 \u00b7 Hepatology referral \u2014 routine (4\u20136 weeks)',note:'Advanced fibrosis warrants specialist co-management.',code:'SNOMED CT 306138006 \u00b7 priority MEDIUM'},
+      {name:'3 \u00b7 AUDIT-C screen + cessation pathway',note:'AST/ALT pattern suggests alcohol-related contribution.',code:'SNOMED CT 713107007 \u00b7 priority MEDIUM'},
+      {name:'4 \u00b7 Metabolic panel + repeat LFTs in 8 weeks',note:'Trend transaminases; screen for metabolic drivers.',code:'LOINC 24323-8 (CMP) \u00b7 priority MEDIUM'}
+    ]
+  },
+  p1010:{
+    sub:'Patient VBX-1010 \u00b7 18 y \u00b7 Male \u00b7 reason for visit: routine screening, mild ALT bump',
+    labs:{'Total bilirubin':'0.7','Direct bilirubin':'0.2','ALT (SGPT)':'34','AST (SGOT)':'29','Alk phosphatase':'88','Albumin':'4.6','A/G ratio':'1.7'},
+    escalate:false,
+    council:[['CRM-7B','Primary staging','\u2713 scored','ok','0.05'],['GBM-Verifier','Independent gradient model','\u2713 agrees','ok','0.06'],['Rule-Guard','Guideline rule engine','\u2713 agrees','ok','F0\u2013F1'],['Calibrator','Brier-score calibration','\u2713 in range','ok','Brier .18']],
+    consensus:'<b>Council consensus: 4/4 agree \u2014 F0\u2013F1 (minimal), 5% deterioration risk.</b> Low-risk profile; DTRE recommends monitoring and lifestyle counseling rather than escalation.',
+    patient:'VBX-1010 \u00b7 18 y \u00b7 Male', assessment:'Abnormal liver function test, isolated \u00b7 ICD-10 R74.8', risk:'F0\u2013F1 \u00b7 5% deterioration (CRM-7B, council-verified)',
+    feed:['14:11:40  FHIR bundle received  \u2713','14:11:40  labs: TB 0.7 \u00b7 DB 0.2','          ALT 34 \u00b7 AST 29','          ALP 88 \u00b7 Alb 4.6 \u00b7 A/G 1.7','14:11:41  CRM-7B \u25b8 F0\u2013F1 \u00b7 risk 5%','14:11:41  council \u25b8 4/4 agree','14:11:42  SHAP \u25b8 all near normal','14:11:42  DeepResearch \u25b8 1 source','14:11:43  DTRE \u25b8 2 actions ranked','14:11:47  MD \u25b8 reviewing','14:11:47  Rx \u25b8 draft ready  \u2713'],
+    orders:[
+      {name:'1 \u00b7 Reassure + repeat LFTs in 3 months',note:'Isolated mild elevation; no red-flag features. Recheck to confirm resolution.',code:'LOINC 24325-3 (LFT panel) \u00b7 priority LOW'},
+      {name:'2 \u00b7 Lifestyle counseling (alcohol, weight, meds)',note:'Address modifiable contributors; no pharmacotherapy indicated.',code:'SNOMED CT 443402002 \u00b7 priority LOW'}
+    ]
+  },
+  p1012:{
+    sub:'Patient VBX-1012 \u00b7 24 y \u00b7 Female \u00b7 reason for visit: fatigue, incidental mild LFT change',
+    labs:{'Total bilirubin':'0.9','Direct bilirubin':'0.3','ALT (SGPT)':'41','AST (SGOT)':'33','Alk phosphatase':'96','Albumin':'4.3','A/G ratio':'1.5'},
+    escalate:false,
+    council:[['CRM-7B','Primary staging','\u2713 scored','ok','0.08'],['GBM-Verifier','Independent gradient model','\u2713 agrees','ok','0.07'],['Rule-Guard','Guideline rule engine','\u2713 agrees','ok','F0\u2013F1'],['Calibrator','Brier-score calibration','\u2713 in range','ok','Brier .18']],
+    consensus:'<b>Council consensus: 4/4 agree \u2014 F0\u2013F1 (minimal), 8% deterioration risk.</b> Low-risk; DTRE recommends targeted work-up for reversible causes plus short-interval monitoring.',
+    patient:'VBX-1012 \u00b7 24 y \u00b7 Female', assessment:'Abnormal liver function test, isolated \u00b7 ICD-10 R74.8', risk:'F0\u2013F1 \u00b7 8% deterioration (CRM-7B, council-verified)',
+    feed:['14:15:22  FHIR bundle received  \u2713','14:15:22  labs: TB 0.9 \u00b7 DB 0.3','          ALT 41 \u00b7 AST 33','          ALP 96 \u00b7 Alb 4.3 \u00b7 A/G 1.5','14:15:23  CRM-7B \u25b8 F0\u2013F1 \u00b7 risk 8%','14:15:23  council \u25b8 4/4 agree','14:15:24  SHAP \u25b8 ALT mildly up','14:15:24  DeepResearch \u25b8 2 sources','14:15:25  DTRE \u25b8 3 actions ranked','14:15:29  MD \u25b8 reviewing','14:15:29  Rx \u25b8 draft ready  \u2713'],
+    orders:[
+      {name:'1 \u00b7 Repeat LFTs + fasting lipids in 8\u201312 weeks',note:'Confirm trend; screen for metabolic-associated steatotic liver disease.',code:'LOINC 24325-3 (LFT panel) \u00b7 priority LOW'},
+      {name:'2 \u00b7 Review medications & supplements',note:'Rule out drug/supplement-induced transaminase elevation.',code:'SNOMED CT 182836005 \u00b7 priority LOW'},
+      {name:'3 \u00b7 Lifestyle counseling',note:'Weight, alcohol, and activity guidance; no pharmacotherapy indicated.',code:'SNOMED CT 443402002 \u00b7 priority LOW'}
+    ]
+  },
+  p1099:{
+    sub:'Patient VBX-1099 \u00b7 57 y \u00b7 Male \u00b7 reason for visit: ambiguous LFTs, conflicting history',
+    labs:{'Total bilirubin':'2.1','Direct bilirubin':'0.9','ALT (SGPT)':'76','AST (SGOT)':'71','Alk phosphatase':'148','Albumin':'3.6','A/G ratio':'1.1'},
+    escalate:true,
+    council:[['CRM-7B','Primary staging','\u2713 scored','ok','F2'],['GBM-Verifier','Independent gradient model','\u26a0 disagrees','warn','F3'],['Rule-Guard','Guideline rule engine','\u26a0 disagrees','warn','F3'],['Calibrator','Brier-score calibration','\u26a0 low conf','warn','wide CI']],
+    consensus:'<b>Council split: 2 vs 2 \u2014 CRM-7B/Calibrator lean F2, GBM-Verifier/Rule-Guard lean F3.</b> Agreement threshold NOT met and calibration confidence is low. Per the safety policy, the DTRE recommendation is <b>withheld</b> and the case is escalated for manual specialist staging \u2014 the system never issues a confident order when its models disagree (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11856777/">Epistemic Uncertainty Estimation for CDS, J Pers Med 2025</a>).',
+    patient:'VBX-1099 \u00b7 57 y \u00b7 Male', assessment:'Indeterminate hepatic fibrosis \u2014 staging disputed', risk:'Borderline F2\u2013F3 \u00b7 council disagreement \u00b7 confidence LOW',
+    feed:['14:22:07  FHIR bundle received  \u2713','14:22:07  labs: TB 2.1 \u00b7 DB 0.9','          ALT 76 \u00b7 AST 71','          ALP 148 \u00b7 Alb 3.6 \u00b7 A/G 1.1','14:22:08  CRM-7B \u25b8 F2 \u00b7 borderline','14:22:08  GBM-Verifier \u25b8 F3','14:22:08  Rule-Guard \u25b8 F3','14:22:09  council \u25b8 2 vs 2 SPLIT \u26a0','14:22:09  Calibrator \u25b8 wide CI \u26a0','14:22:10  DTRE \u25b8 WITHHELD \u2014 escalate','14:22:10  MD \u25b8 specialist review required'],
+    orders:[]
+  }
+};
+
+function escFeed(s){return (s||'').replace(/&(?!amp;|gt;|lt;)/g,'&amp;');}
+function buildCouncil(p){
+  return p.council.map(function(c){
+    return '<div class="model-chip"><div class="mn">'+c[0]+'</div><div class="mrole">'+c[1]+'</div><div class="mstat '+c[3]+'">'+c[2]+'</div><div class="conf">'+c[4]+'</div></div>';
+  }).join('');
+}
+function buildOrders(p){
+  return p.orders.map(function(o){
+    var dose = o.dose ? '<div class="ri-dose">'+o.dose+'</div>' : '';
+    return '<div class="rx-item" data-rx><div class="ri-head"><div class="ri-name">'+o.name+'</div><span class="ri-state accepted">Accepted</span></div>'+dose+'<div class="ri-note">'+o.note+'</div><div class="ri-code">'+o.code+'</div><div class="ri-btns"><button class="acc" onclick="rxSet(this,\'accepted\')">Accept</button><button class="mod" onclick="rxSet(this,\'modified\')">Modify</button><button class="rej" onclick="rxSet(this,\'rejected\')">Reject</button></div></div>';
+  }).join('');
+}
+function buildLabs(p){
+  var order=['Total bilirubin','Direct bilirubin','ALT (SGPT)','AST (SGOT)','Alk phosphatase','Albumin','A/G ratio'];
+  return order.map(function(k){
+    return '<div class="labcard"><div class="lk">'+k+'</div><div class="lv">'+(p.labs[k]||'\u2014')+'</div></div>';
+  }).join('');
+}
+function loadPersona(key, btn){
+  var p=PERSONAS[key]; if(!p) return;
+  currentPersona=key;
+  document.querySelectorAll('#personaBtns .pp').forEach(function(b){b.classList.remove('active')});
+  if(btn) btn.classList.add('active');
+  var sub=document.getElementById('personaSub'); if(sub) sub.textContent=p.sub;
+  var lg=document.getElementById('labsGrid'); if(lg) lg.innerHTML=buildLabs(p);
+  var cr=document.getElementById('councilRow'); if(cr) cr.innerHTML=buildCouncil(p);
+  var cn=document.getElementById('consensusNote'); if(cn){ cn.innerHTML=p.consensus; cn.className='callout'+(p.escalate?' disagree':''); }
+  var rp=document.getElementById('rxPatient'); if(rp) rp.textContent=p.patient;
+  var ra=document.getElementById('rxAssessment'); if(ra) ra.textContent=p.assessment;
+  var rr=document.getElementById('rxRisk'); if(rr) rr.textContent=p.risk;
+  var eb=document.getElementById('escalateBanner'); if(eb) eb.classList.toggle('show', !!p.escalate);
+  var ro=document.getElementById('rxOrders'); if(ro) ro.innerHTML=buildOrders(p);
+  var pre=document.getElementById('liveFeed'); if(pre) pre.setAttribute('data-full', p.feed.map(escFeed).join('\n'));
+  var note=document.getElementById('overrideNote'); if(note) note.classList.remove('show');
+  document.querySelectorAll('.rx-item[data-rx]').forEach(function(item){var a=item.querySelector('.ri-btns button.acc'); if(a) a.classList.add('sel');});
+  updateRxSummary();
+  looping=true; paused=false; userTouched=false; setPauseLabel();
+  clearTimers(); runCycle();
+}
+
+
+function showTab(name, btn){
+  document.querySelectorAll('.tabpanel').forEach(function(p){p.classList.remove('active')});
+  document.getElementById('tab-'+name).classList.add('active');
+  document.querySelectorAll('.navtab').forEach(function(t){t.classList.remove('active')});
+  btn.classList.add('active');
+  window.scrollTo({top:0,behavior:'auto'});
+  if(name==='session'){ startLoop(); } else { stopLoop(); }
+}
+
+function resetSession(){
+  var pre=document.getElementById('liveFeed');
+  if(pre) pre.innerHTML='<span class="live-cursor">&nbsp;</span>';
+  var pipe=document.getElementById('pipe');
+  if(pipe){ pipe.classList.remove('animating'); pipe.querySelectorAll('.pstep').forEach(function(s){s.classList.remove('lit','done')}); }
+  document.querySelectorAll('.rx-item[data-rx]').forEach(function(item){
+    var st=item.querySelector('.ri-state'); st.className='ri-state accepted'; st.textContent='Accepted';
+    item.classList.remove('is-rejected','override-flash');
+    item.querySelectorAll('.ri-btns button').forEach(function(b){b.classList.remove('sel')});
+    var acc=item.querySelector('.ri-btns button.acc'); if(acc) acc.classList.add('sel');
+  });
+  var note=document.getElementById('overrideNote'); if(note) note.classList.remove('show');
+  updateRxSummary();
+}
+
+function runCycle(){
+  clearTimers();
+  resetSession();
+  var pre=document.getElementById('liveFeed');
+  var pipe=document.getElementById('pipe');
+  var steps=pipe?pipe.querySelectorAll('.pstep'):[];
+  var full=(pre?pre.getAttribute('data-full'):'').replace(/&amp;/g,'&');
+  var lines=full.split('\n');
+  var LINE=420, shown=[];
+
+  if(pipe) pipe.classList.add('animating');
+  lines.forEach(function(ln, i){
+    at(300 + i*LINE, function(){
+      shown.push(ln);
+      pre.innerHTML = shown.join('\n').replace(/&/g,'&amp;') + (i<lines.length-1?'\n<span class="live-cursor">&nbsp;</span>':'');
+      pre.scrollTop=pre.scrollHeight;
+    });
+  });
+  var feedEnd = 300 + lines.length*LINE;
+
+  var perStep = Math.max(600,(feedEnd-500)/(steps.length||1));
+  for(var s=0;s<steps.length;s++){ (function(idx){
+    at(500 + idx*perStep, function(){
+      steps.forEach(function(x){x.classList.remove('lit')});
+      steps[idx].classList.add('lit');
+      for(var k=0;k<idx;k++) steps[k].classList.add('done');
+    });
+  })(s); }
+  at(feedEnd, function(){ if(pipe){pipe.classList.remove('animating'); steps.forEach(function(x){x.classList.remove('lit');x.classList.add('done')});} });
+
+  // scripted physician override: auto-reject Spironolactone (order 3)
+  at(feedEnd + 1000, function(){
+    if(userTouched || currentPersona!=='p1002') return;
+    var items=document.querySelectorAll('.rx-item[data-rx]');
+    var spiro=items[2]; if(!spiro) return;
+    spiro.scrollIntoView({behavior:'smooth',block:'center'});
+    spiro.classList.add('override-flash');
+  });
+  at(feedEnd + 1350, function(){
+    if(userTouched || currentPersona!=='p1002') return;
+    var items=document.querySelectorAll('.rx-item[data-rx]');
+    var spiro=items[2]; if(!spiro) return;
+    applyState(spiro, spiro.querySelector('.ri-btns button.rej'), 'rejected');
+    var n=document.getElementById('overrideNote'); if(n) n.classList.add('show');
+  });
+
+  var cycleEnd = feedEnd + 1350 + 4000;
+  at(cycleEnd, function(){ if(looping && !paused && !userTouched){ runCycle(); } });
+}
+
+function startLoop(){ looping=true; paused=false; userTouched=false; setPauseLabel(); setTimeout(runCycle, 200); }
+function stopLoop(){ looping=false; clearTimers(); }
+function restartLoop(){ looping=true; paused=false; userTouched=false; setPauseLabel(); clearTimers(); runCycle(); }
+function toggleLoop(){
+  paused=!paused; setPauseLabel();
+  if(paused){ clearTimers(); }
+  else { userTouched=false; runCycle(); }
+}
+function setPauseLabel(){ var b=document.getElementById('pauseBtn'); if(b) b.textContent = paused ? '\u25b6 play' : '\u23f8 pause'; }
+
+function applyState(item, btn, state){
+  var stateEl=item.querySelector('.ri-state');
+  stateEl.className='ri-state '+state;
+  stateEl.textContent=state.charAt(0).toUpperCase()+state.slice(1);
+  item.classList.toggle('is-rejected', state==='rejected');
+  item.querySelectorAll('.ri-btns button').forEach(function(b){b.classList.remove('sel')});
+  if(btn) btn.classList.add('sel');
+  updateRxSummary();
+}
+function rxSet(btn, state){
+  userTouched=true;
+  paused=true; setPauseLabel(); clearTimers();
+  applyState(btn.closest('.rx-item'), btn, state);
+}
+function updateRxSummary(){
+  var items=document.querySelectorAll('.rx-item[data-rx] .ri-state');
+  var a=0,m=0,r=0;
+  items.forEach(function(s){
+    if(s.classList.contains('accepted'))a++;
+    else if(s.classList.contains('modified'))m++;
+    else if(s.classList.contains('rejected'))r++;
+  });
+  var el=document.getElementById('rxSummary');
+  if(el) el.textContent=a+' accepted \u00b7 '+m+' modified \u00b7 '+r+' rejected';
+}
+
+document.addEventListener('DOMContentLoaded', function(){
+  document.querySelectorAll('.rx-item[data-rx]').forEach(function(item){
+    var acc=item.querySelector('.ri-btns button.acc'); if(acc) acc.classList.add('sel');
+  });
+  updateRxSummary();
+});
+</script>
+</body>
+</html>

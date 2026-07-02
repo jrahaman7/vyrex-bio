@@ -1,0 +1,43 @@
+# Secrets & credentials — NEVER commit
+*.env
+.env*
+*.key
+*.pem
+*.p12
+*credential*
+*secret*
+service-account*.json
+gcp-*.json
+.vercel/
+
+# Model weights & training artifacts — proprietary, keep OUT
+*.pt
+*.pth
+*.ckpt
+*.h5
+*.onnx
+*.pkl
+*.joblib
+*.safetensors
+weights/
+checkpoints/
+models/
+model/
+
+# Training data & pipelines — proprietary, keep OUT
+data/
+datasets/
+training/
+pipelines/
+*.parquet
+*.feather
+
+# DTRE ranking internals — proprietary, keep OUT
+dtre_internal/
+ranking_engine/
+
+# OS / editor cruft
+.DS_Store
+node_modules/
+__pycache__/
+*.log
