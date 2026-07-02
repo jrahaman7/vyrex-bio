@@ -144,6 +144,12 @@
   .moic .m{font-family:var(--display);font-size:24px;font-weight:800;color:var(--navy)}
   .moic .e{font-size:11.5px;color:var(--muted);margin-top:2px}
   .sankey-note{font-size:11px;color:var(--faint);margin-top:8px}
+  .scen-toggle{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+  .scen{display:flex;flex-direction:column;align-items:flex-start;font-family:var(--display);font-weight:700;font-size:14px;color:var(--navy);background:var(--panel);border:1px solid var(--border2);border-radius:11px;padding:9px 16px;cursor:pointer;transition:.14s;line-height:1.2}
+  .scen small{font-family:var(--sans);font-size:10.5px;font-weight:500;color:var(--muted);margin-top:2px}
+  .scen:hover{border-color:var(--blue)}
+  .scen.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .scen.active small{color:#bcd4f0}
   @media(max-width:900px){
     .jgrid{grid-template-columns:1fr}
     .hero-grid,.g2,.g3,.g4{grid-template-columns:1fr}
@@ -315,7 +321,13 @@
   <section id="journey">
     <div class="eyebrow">Investor journey to 2030</div>
     <h2>How every dollar travels — from entry to Pre-IPO / M&amp;A</h2>
-    <p class="lead">A sample journey for each entry point, tracing capital through the rounds and milestones to a conservative <b style="color:var(--ink)">~$150M</b> Pre-IPO / M&amp;A exit in 2030. Normalized per $1 invested.</p>
+    <p class="lead">A sample journey for each entry point, tracing capital through the rounds and milestones to a 2030 Pre-IPO / M&amp;A exit. Normalized per $1 invested. Pick an exit scenario:</p>
+
+    <div class="scen-toggle" id="scenToggle">
+      <button class="scen active" data-s="Conservative" onclick="setScenario('Conservative',this)">Conservative<small>~$150M exit</small></button>
+      <button class="scen" data-s="Base" onclick="setScenario('Base',this)">Base<small>~$400M exit</small></button>
+      <button class="scen" data-s="High" onclick="setScenario('High',this)">High<small>~$1B exit</small></button>
+    </div>
 
     <div class="jgrid">
       <div class="chart-card">
@@ -341,13 +353,13 @@
       </div>
     </div>
 
-    <div class="moic-strip">
-      <div class="moic"><div class="m">~6.9×</div><div class="e">Pre-seed ($15M cap) · $1 → ~$6.88</div></div>
-      <div class="moic"><div class="m">~2.9×</div><div class="e">Seed ($40M cap) · $1 → ~$2.87</div></div>
-      <div class="moic"><div class="m">~1.5×</div><div class="e">Series A (~$80M) · $1 → ~$1.46</div></div>
-      <div class="moic"><div class="m">~1.1×</div><div class="e">Late/Bridge (~$120M) · $1 → ~$1.13</div></div>
+    <div class="moic-strip" id="moicStrip">
+      <div class="moic"><div class="m" id="m0">~6.9×</div><div class="e">Pre-seed ($15M cap) · $1 → <span id="v0">~$6.88</span></div></div>
+      <div class="moic"><div class="m" id="m1">~2.9×</div><div class="e">Seed ($40M cap) · $1 → <span id="v1">~$2.87</span></div></div>
+      <div class="moic"><div class="m" id="m2">~1.5×</div><div class="e">Series A (~$80M) · $1 → <span id="v2">~$1.46</span></div></div>
+      <div class="moic"><div class="m" id="m3">~1.1×</div><div class="e">Late/Bridge (~$120M) · $1 → <span id="v3">~$1.13</span></div></div>
     </div>
-    <div class="disclaimer" style="margin-top:14px">Illustrative only. Multiples and the $150M exit are modeling assumptions for a research-stage venture — <b>not guarantees, forecasts, or projections of actual returns</b>. Early-stage investing can result in total loss of capital. Not an offer of securities; not investment advice.</div>
+    <div class="disclaimer" style="margin-top:14px">Illustrative only. The multiples and exit scenarios (Conservative ~$150M / Base ~$400M / High ~$1B) are modeling assumptions for a research-stage venture — <b>not guarantees, forecasts, or projections of actual returns</b>. Early-stage investing can result in total loss of capital. Not an offer of securities; not investment advice.</div>
   </section>
 
   <!-- USE OF FUNDS -->
@@ -497,51 +509,50 @@ function submitInterest(){
 }
 recalc();
 
-/* ===== Investor journey charts ===== */
-function initCharts(){
-  if(typeof Chart==='undefined') return;
-  var NAVY='#042c53', BLUE='#378add', BLUEB='#5aadff', INK='#1a1a1a', MUT='#6b6a65', GRID='#e6e3da';
+/* ===== Investor journey charts (scenario-driven + animate-on-scroll) ===== */
+var NAVY='#042c53', BLUE='#378add', BLUEB='#5aadff', MUT='#6b6a65', GRID='#e6e3da';
+var SCEN={
+  Conservative:{exitM:150, value:[1.25,2.83,4.80,6.20,6.88], moic:[6.9,2.9,1.5,1.1], vals:[6.88,2.87,1.46,1.13]},
+  Base:        {exitM:400, value:[1.25,2.83,4.80,6.20,18.33], moic:[18.3,7.6,3.9,3.0], vals:[18.33,7.65,3.90,3.00]},
+  High:        {exitM:1000,value:[1.25,2.83,4.80,6.20,45.83], moic:[45.8,19.1,9.8,7.5], vals:[45.83,19.12,9.75,7.50]}
+};
+var charts={}, curScen='Conservative', chartsBuilt=false;
+
+function buildCharts(){
+  if(chartsBuilt || typeof Chart==='undefined') return;
+  chartsBuilt=true;
   Chart.defaults.font.family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif";
   Chart.defaults.color=MUT; Chart.defaults.font.size=11;
-  var money=function(v){return '$'+v.toFixed(2);};
+  var s=SCEN[curScen];
 
-  // 1. Value of $1 (pre-seed) over time
-  new Chart(document.getElementById('c_value'),{
+  charts.value=new Chart(document.getElementById('c_value'),{
     type:'line',
     data:{labels:['2026','2027','2028','2029','2030'],
-      datasets:[{label:'Value of $1',data:[1.25,2.83,4.80,6.20,6.88],
-        borderColor:BLUE,backgroundColor:'rgba(55,138,221,.12)',fill:true,tension:.35,
-        pointBackgroundColor:NAVY,pointRadius:4,borderWidth:3}]},
-    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},
-      tooltip:{callbacks:{label:function(c){return 'Company ~$'+([15,40,80,120,150][c.dataIndex])+'M · $1 \u2192 '+money(c.parsed.y);}}}},
+      datasets:[{label:'Value of $1',data:s.value,borderColor:BLUE,backgroundColor:'rgba(55,138,221,.12)',fill:true,tension:.35,pointBackgroundColor:NAVY,pointRadius:4,borderWidth:3}]},
+    options:{responsive:true,maintainAspectRatio:false,animation:{duration:900},plugins:{legend:{display:false},
+      tooltip:{callbacks:{label:function(c){var cv=[15,40,80,120,SCEN[curScen].exitM][c.dataIndex];return 'Company ~$'+cv+'M \u00b7 $1 \u2192 $'+c.parsed.y.toFixed(2);}}}},
       scales:{y:{ticks:{callback:function(v){return '$'+v;}},grid:{color:GRID}},x:{grid:{display:false}}}}
   });
 
-  // 2. MOIC by entry point
-  new Chart(document.getElementById('c_moic'),{
+  charts.moic=new Chart(document.getElementById('c_moic'),{
     type:'bar',
     data:{labels:['Pre-seed','Seed','Series A','Late/Bridge'],
-      datasets:[{label:'MOIC',data:[6.9,2.9,1.5,1.1],
-        backgroundColor:[NAVY,BLUE,BLUEB,'#a9c8e8'],borderRadius:7}]},
-    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},
-      tooltip:{callbacks:{label:function(c){return c.parsed.y+'\u00d7 at ~$150M exit';}}}},
+      datasets:[{label:'MOIC',data:s.moic,backgroundColor:[NAVY,BLUE,BLUEB,'#a9c8e8'],borderRadius:7}]},
+    options:{responsive:true,maintainAspectRatio:false,animation:{duration:900},plugins:{legend:{display:false},
+      tooltip:{callbacks:{label:function(c){return c.parsed.y+'\u00d7 at ~$'+SCEN[curScen].exitM+'M exit';}}}},
       scales:{y:{ticks:{callback:function(v){return v+'\u00d7';}},grid:{color:GRID},beginAtZero:true},x:{grid:{display:false}}}}
   });
 
-  // 3. Ownership retained (dilution) of a pre-seed stake
-  new Chart(document.getElementById('c_dilution'),{
+  charts.dil=new Chart(document.getElementById('c_dilution'),{
     type:'line',
     data:{labels:['Pre-seed','Seed','Series A','Later','Exit 2030'],
-      datasets:[{label:'Retained ownership',data:[100,85,72,62,55],
-        borderColor:NAVY,backgroundColor:'rgba(4,44,83,.10)',fill:true,tension:.3,
-        pointBackgroundColor:BLUE,pointRadius:4,borderWidth:3}]},
-    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},
+      datasets:[{label:'Retained ownership',data:[100,85,72,62,55],borderColor:NAVY,backgroundColor:'rgba(4,44,83,.10)',fill:true,tension:.3,pointBackgroundColor:BLUE,pointRadius:4,borderWidth:3}]},
+    options:{responsive:true,maintainAspectRatio:false,animation:{duration:900},plugins:{legend:{display:false},
       tooltip:{callbacks:{label:function(c){return c.parsed.y+'% of original stake retained';}}}},
       scales:{y:{ticks:{callback:function(v){return v+'%';}},grid:{color:GRID},min:0,max:100},x:{grid:{display:false}}}}
   });
 
-  // 4. Flow of every dollar: use-of-funds stacked -> building toward exit
-  new Chart(document.getElementById('c_flow'),{
+  charts.flow=new Chart(document.getElementById('c_flow'),{
     type:'bar',
     data:{labels:['$11M raised','Deployed'],
       datasets:[
@@ -551,13 +562,37 @@ function initCharts(){
         {label:'Team',data:[1.1,1.1],backgroundColor:'#7fb4e6',borderRadius:4},
         {label:'Ops',data:[0.55,0.55],backgroundColor:'#b3d3f0',borderRadius:4}
       ]},
-    options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',
+    options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',animation:{duration:900},
       plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:10}}},
         tooltip:{callbacks:{label:function(c){return c.dataset.label+': $'+c.parsed.x+'M';}}}},
       scales:{x:{stacked:true,ticks:{callback:function(v){return '$'+v+'M';}},grid:{color:GRID}},y:{stacked:true,grid:{display:false}}}}
   });
 }
-if(document.readyState!=='loading') initCharts(); else document.addEventListener('DOMContentLoaded',initCharts);
+
+function setScenario(name, btn){
+  curScen=name;
+  document.querySelectorAll('#scenToggle .scen').forEach(function(b){b.classList.remove('active')});
+  if(btn) btn.classList.add('active');
+  if(!chartsBuilt) buildCharts();
+  var s=SCEN[name];
+  charts.value.data.datasets[0].data=s.value; charts.value.update();
+  charts.moic.data.datasets[0].data=s.moic; charts.moic.update();
+  for(var i=0;i<4;i++){
+    document.getElementById('m'+i).textContent='~'+s.moic[i]+'\u00d7';
+    document.getElementById('v'+i).textContent='~$'+s.vals[i].toFixed(2);
+  }
+}
+
+function armJourney(){
+  var sec=document.getElementById('journey'); if(!sec) return;
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(ents){
+      ents.forEach(function(e){ if(e.isIntersecting){ buildCharts(); io.disconnect(); } });
+    },{threshold:0.15});
+    io.observe(sec);
+  } else { buildCharts(); }
+}
+if(document.readyState!=='loading') armJourney(); else document.addEventListener('DOMContentLoaded',armJourney);
 </script>
 </body>
 </html>
