@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <style>
   :root{
     --bg:#fdfcf9; --bg-tint:#f1efe8; --header:#042c53; --panel:#ffffff;
@@ -150,6 +151,28 @@
   .scen:hover{border-color:var(--blue)}
   .scen.active{background:var(--navy);color:#fff;border-color:var(--navy)}
   .scen.active small{color:#bcd4f0}
+  /* per-dollar calculator */
+  .jcalc{margin-top:20px;background:linear-gradient(135deg,var(--navy),#0a3a68);border-radius:16px;padding:22px;color:#fff;box-shadow:var(--shadow)}
+  .jcalc h3{font-family:var(--display);font-size:17px;color:#fff;margin:0 0 3px}
+  .jcalc .jc-sub{font-size:12px;color:#bcd4f0;margin-bottom:16px}
+  .jc-controls{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
+  .jc-field{display:flex;flex-direction:column;gap:5px}
+  .jc-field label{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#9fc0e6}
+  .jc-amt{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:10px;padding:6px 12px}
+  .jc-amt span{font-family:var(--display);font-size:19px;font-weight:800;color:#fff}
+  .jc-amt input{background:transparent;border:none;outline:none;color:#fff;font-family:var(--mono);font-size:18px;font-weight:700;width:120px}
+  .jc-select{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:10px;padding:9px 12px;color:#fff;font-family:var(--sans);font-size:14px;font-weight:600;cursor:pointer}
+  .jc-select option{color:#1a1a1a}
+  .jc-out{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+  .jc-cell{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:14px;text-align:center}
+  .jc-cell .jc-name{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#9fc0e6}
+  .jc-cell .jc-val{font-family:var(--display);font-size:26px;font-weight:800;color:#fff;margin:6px 0 2px}
+  .jc-cell .jc-mult{font-family:var(--mono);font-size:12px;color:#bcd4f0}
+  .jc-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .jc-dl{background:var(--blue);color:#fff;font-family:var(--display);font-weight:800;font-size:14px;padding:11px 20px;border:none;border-radius:10px;cursor:pointer}
+  .jc-dl:hover{background:var(--blue-bright)}
+  .jc-note{font-size:10.5px;color:#9fc0e6;margin-top:10px;line-height:1.5}
+  @media(max-width:640px){.jc-out{grid-template-columns:1fr}}
   @media(max-width:900px){
     .jgrid{grid-template-columns:1fr}
     .hero-grid,.g2,.g3,.g4{grid-template-columns:1fr}
@@ -359,6 +382,32 @@
       <div class="moic"><div class="m" id="m2">~1.5×</div><div class="e">Series A (~$80M) · $1 → <span id="v2">~$1.46</span></div></div>
       <div class="moic"><div class="m" id="m3">~1.1×</div><div class="e">Late/Bridge (~$120M) · $1 → <span id="v3">~$1.13</span></div></div>
     </div>
+    <!-- PER-DOLLAR CALCULATOR -->
+    <div class="jcalc">
+      <h3>Model your own entry &amp; check across all three scenarios</h3>
+      <div class="jc-sub">Enter an amount and pick your entry point. We apply the same illustrative per-$1 multiples to show your modeled 2030 payout under each exit scenario. Illustrative only.</div>
+      <div class="jc-controls">
+        <div class="jc-field">
+          <label>Amount invested</label>
+          <div class="jc-amt"><span>$</span><input id="jcAmt" type="number" min="100" step="100" value="1000" oninput="jcRecalc()"></div>
+        </div>
+        <div class="jc-field">
+          <label>Entry point</label>
+          <select id="jcEntry" class="jc-select" onchange="jcRecalc()">
+            <option value="0">Pre-seed ($15M cap)</option>
+            <option value="1">Seed ($40M cap)</option>
+            <option value="2">Series A (~$80M)</option>
+            <option value="3">Late / Bridge (~$120M)</option>
+          </select>
+        </div>
+      </div>
+      <div class="jc-out" id="jcOut"></div>
+      <div class="jc-actions">
+        <button class="jc-dl" onclick="downloadOnePager()">Download scenario one-pager (PDF)</button>
+      </div>
+      <div class="jc-note">Payout = amount &times; illustrative gross MOIC for the selected entry point at each 2030 exit scenario. These are modeling assumptions for a research-stage venture, not guarantees, forecasts, or projections. Early-stage investing can result in total loss of capital.</div>
+    </div>
+
     <div class="disclaimer" style="margin-top:14px">Illustrative only. The multiples and exit scenarios (Conservative ~$150M / Base ~$400M / High ~$1B) are modeling assumptions for a research-stage venture — <b>not guarantees, forecasts, or projections of actual returns</b>. Early-stage investing can result in total loss of capital. Not an offer of securities; not investment advice.</div>
   </section>
 
@@ -583,6 +632,107 @@ function setScenario(name, btn){
   }
 }
 
+/* ===== Per-dollar journey calculator ===== */
+var ENTRY_LABELS=['Pre-seed ($15M cap)','Seed ($40M cap)','Series A (~$80M)','Late / Bridge (~$120M)'];
+var SCEN_ORDER=['Conservative','Base','High'];
+function usd(n){
+  if(n>=1000000) return '$'+(n/1000000).toFixed(n>=10000000?1:2)+'M';
+  if(n>=1000) return '$'+(n/1000).toFixed(n>=100000?0:1)+'K';
+  return '$'+Math.round(n).toLocaleString();
+}
+function jcData(){
+  var amt=Math.max(100,Math.floor(+document.getElementById('jcAmt').value||0));
+  var entry=parseInt(document.getElementById('jcEntry').value,10)||0;
+  var rows=SCEN_ORDER.map(function(name){
+    var m=SCEN[name].moic[entry];
+    return {name:name, exit:SCEN[name].exitM, moic:m, payout:amt*m};
+  });
+  return {amt:amt, entry:entry, entryLabel:ENTRY_LABELS[entry], rows:rows};
+}
+function jcRecalc(){
+  var d=jcData(), out=document.getElementById('jcOut'); if(!out) return;
+  out.innerHTML=d.rows.map(function(r){
+    return '<div class="jc-cell"><div class="jc-name">'+r.name+' &middot; ~$'+r.exit+'M exit</div>'+
+      '<div class="jc-val">'+usd(r.payout)+'</div>'+
+      '<div class="jc-mult">~'+r.moic+'\u00d7 on '+usd(d.amt)+'</div></div>';
+  }).join('');
+}
+
+/* ===== Downloadable scenario one-pager ===== */
+function downloadOnePager(){
+  var d=jcData();
+  if(!window.jspdf||!window.jspdf.jsPDF){ alert('PDF library still loading — please try again in a moment.'); return; }
+  var doc=new window.jspdf.jsPDF({unit:'pt',format:'letter'});
+  var W=612, M=54, y=64;
+  var NAVYC=[4,44,83], BLUEC=[55,138,221], INKC=[26,26,26], MUTC=[107,106,101];
+  doc.setProperties({title:'Vyrex BIO — Illustrative Investor Scenario One-Pager',author:'Perplexity Computer'});
+  // header bar
+  doc.setFillColor(4,44,83); doc.rect(0,0,W,42,'F');
+  doc.setTextColor(255,255,255); doc.setFont('helvetica','bold'); doc.setFontSize(15);
+  doc.text('VYREX BIO',M,27);
+  doc.setFont('helvetica','normal'); doc.setFontSize(9);
+  doc.text('Illustrative Investor Scenario Summary',W-M,27,{align:'right'});
+  // title
+  doc.setTextColor(4,44,83); doc.setFont('helvetica','bold'); doc.setFontSize(20);
+  doc.text('Your modeled journey to a 2030 exit',M,y); y+=22;
+  doc.setTextColor(107,106,101); doc.setFont('helvetica','normal'); doc.setFontSize(10);
+  doc.text('Generated '+new Date().toLocaleDateString()+' — figures are illustrative and non-binding.',M,y); y+=26;
+  // inputs box
+  doc.setDrawColor(214,213,202); doc.setFillColor(241,239,232);
+  doc.roundedRect(M,y,W-2*M,54,8,8,'FD');
+  doc.setTextColor(26,26,26); doc.setFont('helvetica','bold'); doc.setFontSize(11);
+  doc.text('Amount invested:  '+('$'+d.amt.toLocaleString()),M+16,y+22);
+  doc.text('Entry point:  '+d.entryLabel,M+16,y+40);
+  y+=76;
+  // scenario table
+  doc.setFont('helvetica','bold'); doc.setFontSize(12); doc.setTextColor(4,44,83);
+  doc.text('Modeled 2030 payout by exit scenario',M,y); y+=16;
+  var colX=[M, M+150, M+300, M+430], rowH=30;
+  // table header
+  doc.setFillColor(4,44,83); doc.rect(M,y,W-2*M,24,'F');
+  doc.setTextColor(255,255,255); doc.setFontSize(9.5); doc.setFont('helvetica','bold');
+  doc.text('Scenario',colX[0]+8,y+16);
+  doc.text('Exit value',colX[1]+8,y+16);
+  doc.text('Gross MOIC',colX[2]+8,y+16);
+  doc.text('Your payout',colX[3]+8,y+16);
+  y+=24;
+  d.rows.forEach(function(r,i){
+    doc.setFillColor(i%2?249:255,i%2?248:255,i%2?245:255); doc.rect(M,y,W-2*M,rowH,'F');
+    doc.setTextColor(26,26,26); doc.setFont('helvetica','bold'); doc.setFontSize(10.5);
+    doc.text(r.name,colX[0]+8,y+19);
+    doc.setFont('helvetica','normal'); doc.setTextColor(107,106,101);
+    doc.text('~$'+r.exit+'M',colX[1]+8,y+19);
+    doc.text('~'+r.moic+'x',colX[2]+8,y+19);
+    doc.setFont('helvetica','bold'); doc.setTextColor(55,138,221); doc.setFontSize(11.5);
+    doc.text(usd(r.payout),colX[3]+8,y+19);
+    y+=rowH;
+  });
+  doc.setDrawColor(214,213,202); doc.rect(M,y-rowH*d.rows.length-24,W-2*M,rowH*d.rows.length+24);
+  y+=20;
+  // deal context
+  doc.setFont('helvetica','bold'); doc.setFontSize(11); doc.setTextColor(4,44,83);
+  doc.text('Round context',M,y); y+=15;
+  doc.setFont('helvetica','normal'); doc.setFontSize(9.5); doc.setTextColor(26,26,26);
+  var ctx=['Raise: $11M combined (pre-seed $3M SAFE @ $15M cap, 20% disc; seed $8M @ ~$40M target cap, 15% early disc).',
+    'Community shares at $10 each, $100 minimum. Tiers: Community Backer, Early Believer, Strategic Backer, Lead Investor.',
+    'Use of funds: 40% R&D, 25% Regulatory, 20% GTM, 10% Team, 5% Ops.',
+    'Illustrative ARR path: 2027 ~$0.6M, 2028 ~$3M, 2029 ~$12M, 2030 ~$35M.'];
+  ctx.forEach(function(t){ var lines=doc.splitTextToSize('- '+t,W-2*M); doc.text(lines,M,y); y+=lines.length*13+2; });
+  y+=10;
+  // disclaimer
+  doc.setDrawColor(214,213,202); doc.setFillColor(241,239,232);
+  var disc='IMPORTANT: This one-pager is illustrative only. The multiples and exit scenarios (Conservative ~$150M / Base ~$400M / High ~$1B) are modeling assumptions for a research-stage venture and are NOT guarantees, forecasts, or projections of actual returns. Early-stage investing can result in total loss of capital. This document is not an offer or solicitation to buy or sell securities, and is not investment advice. Vyrex BIO is a research-stage venture; nothing herein is cleared for clinical use.';
+  var dl=doc.splitTextToSize(disc,W-2*M-24);
+  var dh=dl.length*11+18;
+  doc.roundedRect(M,y,W-2*M,dh,6,6,'FD');
+  doc.setTextColor(107,106,101); doc.setFont('helvetica','italic'); doc.setFontSize(8);
+  doc.text(dl,M+12,y+14);
+  // footer
+  doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(155,153,146);
+  doc.text('vyrex-invest.vercel.app  |  Vyrex BIO — illustrative research-stage materials',M,760);
+  doc.save('VyrexBIO_Scenario_OnePager.pdf');
+}
+
 function armJourney(){
   var sec=document.getElementById('journey'); if(!sec) return;
   if('IntersectionObserver' in window){
@@ -592,7 +742,7 @@ function armJourney(){
     io.observe(sec);
   } else { buildCharts(); }
 }
-if(document.readyState!=='loading') armJourney(); else document.addEventListener('DOMContentLoaded',armJourney);
+if(document.readyState!=='loading'){ armJourney(); jcRecalc(); } else document.addEventListener('DOMContentLoaded',function(){ armJourney(); jcRecalc(); });
 </script>
 </body>
 </html>
